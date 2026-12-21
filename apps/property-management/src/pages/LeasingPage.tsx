@@ -1,5 +1,5 @@
 import { Plus, UserPlus } from 'lucide-react';
-import { Navigate, useParams } from 'react-router-dom';
+import { Navigate, useParams } from '@/lib/router';
 import { ApplicationsView } from '../components/leasing/ApplicationsView';
 import { useListings } from '../components/leasing/data';
 import { LeadsView } from '../components/leasing/LeadsView';

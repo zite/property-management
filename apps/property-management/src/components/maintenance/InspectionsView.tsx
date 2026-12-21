@@ -2,9 +2,10 @@ import { useQueryClient } from '@tanstack/react-query';
 import { differenceInCalendarDays, parseISO } from 'date-fns';
 import { Building2, CalendarRange, CircleDashed, ClipboardCheck, Download, Flag, Plus, Share2, SquareArrowOutUpRight, Tag, UserRound } from 'lucide-react';
 import { useCallback, useMemo, useState, type MouseEvent, type ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router';
 import { toast } from 'sonner';
-import { saveInspection, type ListInspectionsOutputType } from 'zitejs/api';
+import { saveInspection } from '../../functions/saveInspection.functions';
+import { type ListInspectionsOutputType } from '../../functions/listInspections.functions';
 import { ContextMenuItem, ContextMenuSeparator, ContextMenuShortcut } from '@project/components/ui/context-menu';
 import { DropdownMenuItem } from '@project/components/ui/dropdown-menu';
 import { cn } from '@project/components/lib/utils';
@@ -195,7 +196,7 @@ export function InspectionsView({ scope }: { scope: 'all' | 'mine' }) {
     const prev = qc.getQueryData<ListInspectionsOutputType>(key);
     qc.setQueryData<ListInspectionsOutputType>(key, old => (old ? { ...old, inspections: old.inspections.map(x => (x.id === i.id ? { ...x, inspectorId } : x)) } : old));
     try {
-      await saveInspection({ action: 'update', id: i.id, patch: { inspectorId } });
+      await saveInspection({ data: { action: 'update', id: i.id, patch: { inspectorId } } });
       invalidate(qc, 'inspections');
     } catch (e) {
       if (prev) qc.setQueryData(key, prev);
@@ -227,7 +228,7 @@ export function InspectionsView({ scope }: { scope: 'all' | 'mine' }) {
     for (const t of targets) {
       if (t.inspectorId === inspectorId) continue;
       try {
-        await saveInspection({ action: 'update', id: t.id, patch: { inspectorId } });
+        await saveInspection({ data: { action: 'update', id: t.id, patch: { inspectorId } } });
         done++;
       } catch (e) {
         toast.error(errorMessage(e, `Couldn’t change the inspector on ${ws.unitLabel(t.unitId, t.propertyId) || t.title}`));

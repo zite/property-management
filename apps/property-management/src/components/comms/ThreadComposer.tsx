@@ -2,7 +2,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Eye, Lock, Mail, MessageSquare, PenLine, Reply, TriangleAlert, UserRound, Wrench } from 'lucide-react';
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { previewMessage, sendMessages } from 'zitejs/api';
+import { previewMessage } from '../../functions/previewMessage.functions';
+import { sendMessages } from '../../functions/sendMessages.functions';
 import { cn } from '@project/components/lib/utils';
 import { errorMessage } from '../../lib/errors';
 import { MOD } from '../../lib/hotkeys';
@@ -90,7 +91,7 @@ export const ThreadComposer = forwardRef<ThreadComposerHandle, { detail: ThreadD
   const insertTemplate = async (id: string) => {
     if (!party) return;
     try {
-      const res = await previewMessage({ recipients: [{ kind: party.kind, id: party.id }], templateId: id, keepMissing: true, context: isWo ? { workOrderId: detail.refId } : null });
+      const res = await previewMessage({ data: { recipients: [{ kind: party.kind, id: party.id }], templateId: id, keepMissing: true, context: isWo ? { workOrderId: detail.refId } : null } });
       if (!res.preview) return;
       setSubject(res.preview.subject);
       setBody(res.preview.body);
@@ -107,7 +108,7 @@ export const ThreadComposer = forwardRef<ThreadComposerHandle, { detail: ThreadD
     if (preview) return setPreview(null);
     if (!party) return;
     try {
-      const res = await previewMessage({ recipients: [{ kind: party.kind, id: party.id }], subject: subject || defaultSubject, body, context: isWo ? { workOrderId: detail.refId } : null });
+      const res = await previewMessage({ data: { recipients: [{ kind: party.kind, id: party.id }], subject: subject || defaultSubject, body, context: isWo ? { workOrderId: detail.refId } : null } });
       if (res.preview) {
         setPreview({ subject: res.preview.subject, body: res.preview.body });
         setMissing(res.preview.missingTags);
@@ -125,12 +126,12 @@ export const ThreadComposer = forwardRef<ThreadComposerHandle, { detail: ThreadD
     try {
       let summary = '';
       if (isNote) {
-        await sendMessages({ mode: 'note', thread: detail.thread, body: text, attachments });
+        await sendMessages({ data: { mode: 'note', thread: detail.thread, body: text, attachments } });
       } else if (isWo && party) {
-        const res = await sendMessages({ mode: 'workOrder', workOrderId: detail.refId, to: party.kind as 'tenant' | 'vendor', subject: subject.trim() || null, body: text, byEmail: byEmail && party.hasEmail, templateId, attachments });
+        const res = await sendMessages({ data: { mode: 'workOrder', workOrderId: detail.refId, to: party.kind as 'tenant' | 'vendor', subject: subject.trim() || null, body: text, byEmail: byEmail && party.hasEmail, templateId, attachments } });
         summary = summarizeResults(res.results).text;
       } else if (party) {
-        const res = await sendMessages({ mode: 'people', recipients: [{ kind: party.kind, id: party.id }], subject: subject.trim() || defaultSubject || text.split('\n')[0].slice(0, 80), body: text, byEmail: byEmail && party.hasEmail, templateId, attachments });
+        const res = await sendMessages({ data: { mode: 'people', recipients: [{ kind: party.kind, id: party.id }], subject: subject.trim() || defaultSubject || text.split('\n')[0].slice(0, 80), body: text, byEmail: byEmail && party.hasEmail, templateId, attachments } });
         const s = summarizeResults(res.results);
         if (s.errors) throw new Error(res.results[0]?.error ?? 'Couldn’t send');
         summary = s.text;

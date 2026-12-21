@@ -1,9 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Landmark } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router';
 import { toast } from 'sonner';
-import { postLeaseMoney } from 'zitejs/api';
+import { postLeaseMoney } from '../../functions/postLeaseMoney.functions';
 import { PAYMENT_METHODS, type PaymentMethod } from '@project/shared/constants';
 import { errorMessage } from '../../lib/errors';
 import { todayString } from '../../lib/format';
@@ -72,12 +72,12 @@ export default function ReceivePaymentDialog({ open, onOpenChange, defaults = {}
     if (Object.keys(next).length) return;
     setPending(true);
     try {
-      const res = await postLeaseMoney({
+      const res = await postLeaseMoney({ data: {
         action: 'payment', leaseId: leaseId!, amount: amount!, date, paymentMethod: method, reference: reference.trim() || undefined,
         bankAccountId: bankAccountId ?? undefined, tenantId: typeof defaults.tenantId === 'string' ? defaults.tenantId : undefined,
         allocations: manual ? Object.entries(allocations).filter(([, v]) => v > 0).map(([chargeId, v]) => ({ chargeId, amount: v })) : undefined,
         sendReceipt: hasEmail && sendReceipt,
-      });
+      } });
       afterPosting(qc);
       toast.success(`Payment of ${ws.money(amount!)} received`, {
         description: `Receipt #${res.number} · balance now ${ws.money(res.balance)}${res.receipt === 'Sent' ? ' · receipt emailed' : res.receipt === 'Failed' ? ' · receipt email failed' : ''}`,

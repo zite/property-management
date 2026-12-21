@@ -12,71 +12,67 @@ Read this whole file before writing code. Then read the files it points at.
 
 ## 1. The product
 
-Two apps share one database (`zite.schema.json`, 30 tables):
+Two apps and three automations share one database (`zite.schema.json`, 30 tables):
 
 | App | Who | Access |
 | --- | --- | --- |
 | **Property Management** `apps/property-management` | Staff: admins, property managers, leasing agents, maintenance, accountants | Internal |
 | **Resident Portal** `apps/resident-portal` | Residents, applicants, owners, vendors | External, sign-in |
 
+The automations in `automations/` are `run-daily-automation` (daily at 6:00
+America/Denver), `send-scheduled-announcements` (every 15 minutes) and
+`settle-online-payments` (hourly, at minute 20).
+
 Demo company (loaded by an Admin from the bottom of Settings → Organization, only
 into an empty workspace; nothing loads it on its own): **Cedar & Main Property
 Management**, Denver. 6 properties, 35 units, 4 owners, 32 active leases + 1
 pending + 4 ended, 8 months of books, 32 work orders, 14 vendors, listings,
 inquiries, applications, messages, tasks, documents, inspections. The admin
-who loads it (in the harness: `dominic@fillout.com`) is linked in as the
-resident of **The Alder 201**, the owner of **48 Cottonwood Lane**, and the
-contact for vendor **Summit Appliance Repair**, so every portal area has data.
+who loads it is linked in as the resident of **The Alder 201**, the owner of
+**48 Cottonwood Lane**, and the contact for vendor **Summit Appliance Repair**, so
+every portal area has data.
 
-Seed code: `apps/property-management/src/seed/*`, `apps/property-management/src/api/seedWorkspace.ts`.
+Seed code: `apps/property-management/src/seed/*`, `apps/property-management/src/server/seedWorkspace.ts`
+(called through `src/functions/seedWorkspace.functions.ts`).
 Who may load it, and what counts as the workspace's own content, is in
-`apps/property-management/src/server/sampleData.ts`; removal is `src/api/clearDemoData.ts`.
+`apps/property-management/src/server/sampleData.ts`; removal is `src/functions/clearDemoData.functions.ts`.
 A fresh install needs no seed to work: bootstrap creates the Settings row, the first
 Admin, the chart of accounts and the email templates.
 
 ---
 
-## 2. What runs where, and the local harness
+## 2. What runs where
 
-- Frontend: Vite locally. Endpoints (`src/api/*.ts`): Zite's cloud in production.
-- **Locally you run everything on the review harness**: real endpoints executed
-  in Vite middleware against an in-memory Postgres (PGlite) that mimics Zite's
-  quirks. Config: `apps/<app>/vite.review.config.ts` (gitignored).
-- Harness files: `/private/tmp/claude-501/-Users-dominicwhyte-dev-zite-solutions/3aaaa919-6f61-4fcd-b2ac-e8bacff54f62/scratchpad/harness/` (call it `$H`).
+Each app is a TanStack Start app on React 19.
 
-Start your own server on **your assigned port** (never another agent's):
+- **Routes** are files under `apps/<app>/src/routes/`. `__root.tsx` is the document
+  shell, `_app.tsx` the layout (`ssr: 'data-only'`), and each route mounts a lazy
+  page component exported from `App.tsx` (the pages themselves live in `src/pages/`).
+  `routeTree.gen.ts` is generated.
+- **Server functions** are `apps/<app>/src/functions/*.functions.ts`, one per file,
+  built with `signedInFn` (or `publicFn` for the portal's public pages: listings,
+  inquiries and branding) from `zitejs/start`, with `.validator(Input)` and
+  `.handler(...)`. They run on Zite's runtime against the workspace database.
+  Server-only helpers live in `apps/<app>/src/server/` and `packages/shared/server/`.
+- **Automations** are `automations/<name>/src/index.ts`, each exporting
+  `createAutomation({ description, on: { type: 'schedule', ... }, run })`.
+- **`.zite/`** is generated (the typed database client and role types). Never edit it.
+
+There is no local runtime or local database. Locally you can install, check and
+build:
 
 ```bash
-cd apps/property-management            # or apps/resident-portal
-REVIEW_PORT=<your port> npx vite --config vite.review.config.ts > $H/<you>-vite.log 2>&1   # run_in_background: true
-PORT=<your port> $H/reseed.sh      # seeds the demo (portal harness falls back to the staff app's seed endpoint)
+npm install
+npm run check   # route tree, type-check and loader rules for every app and automation
+npm run build   # vite build of every app and automation
 ```
 
-The DB is in memory: restarting the server resets it (reseed). Signed-in user
-is the `review_user` cookie (default `dominic@fillout.com`, an Admin). Test as
-someone else: set `review_user=renata.ortiz@example.com` (Property Manager),
-`theo.nakamura@example.com` (Leasing Agent), `luis.fernandez@example.com`
-(Maintenance), `grace.adeyemi@example.com` (Accountant), a resident like
-`maya.chen@example.com`, or `anon` (signed out, portal only).
-
-Call endpoints directly: `curl -s -X POST http://127.0.0.1:<port>/api/<name> -H 'content-type: application/json' -d '{"inputs":{...}}'`.
-Ad-hoc SQL against the harness DB: write queries to a file as `-- name` sections
-and run `PORT=<port> python3 $H/q.py file.sql` (uses a local-only `zzDebug`
-endpoint, never reference it from app code).
-
-Drive the UI with trusted input over CDP: `node $H/cdp.mjs steps.json --port <your cdp port>`
-(steps: go/wait/waitFor/waitText/click/clickText/type/key/eval/shot/viewport/dark/cookie;
-see the header of `cdp.mjs`). Use a DIFFERENT `--port` from other agents (your
-assigned port + 1000). Screenshots go in `$H/shots/<you>/`. Look at them.
-
-Traps (all real): `Page.navigate` to the same `#/route` is a no-op; use
-`eval: location.reload()`; Enter keyDown needs `text: '\r'`; headless clicks
-don't focus buttons; React inputs need trusted typing; read the DOM after a tick.
-
-After adding/renaming an endpoint file run `npx zitejs generate` **from the repo
-root** (`/Users/dominicwhyte/dev/zite-solutions/property-management`). Type-check your app
-with `npx tsc --noEmit -p apps/<app>/tsconfig.app.json`. Don't run `yarn check`
-(the full build); CI runs that.
+Everything that touches data is exercised against a real workspace: install the
+solution (see the README), then edit in a Zite sandbox over MCP or in the Zite
+editor, `check_app`, `commit` and `publish_app`. Load the sample company for data.
+To test as another role, invite a second account to the organization and change its
+role in Settings → Team. The admin who loads the sample data is linked in as a
+resident, an owner and a vendor contact, so one sign-in sees every portal area.
 
 ---
 
@@ -95,24 +91,24 @@ with `npx tsc --noEmit -p apps/<app>/tsconfig.app.json`. Don't run `yarn check`
 
 ## 4. Server rules
 
-- **Zite does not enforce `inputSchema`.** Re-parse: staff app endpoints use `parseInput(schema, input)` from `apps/property-management/src/server/input.ts`; portal endpoints use `parseInput` from `apps/resident-portal/src/server/identity.ts`. Throw `new ZiteError('A sentence a person can read.', 'BAD_REQUEST' | 'NOT_FOUND' | 'FORBIDDEN' | 'CONFLICT')`.
+- **Validate input on the server.** Declare the schema with `.validator(Input)` and parse it again in the handler, so a bad request reaches the person as a readable sentence: staff app functions use `parseInput(Input, input)` from `apps/property-management/src/server/input.ts`; portal functions use `parseInput` from `apps/resident-portal/src/server/identity.ts`. Throw `new ZiteError('A sentence a person can read.', 'BAD_REQUEST' | 'NOT_FOUND' | 'FORBIDDEN' | 'CONFLICT')`.
 - **Staff identity** comes only from the session: `const actor = await getActor(context)` then `assertCan(actor, '<capability>')` (`packages/shared/roles.ts` has the matrix). Never trust an actor id from input.
-- **Portal identity** comes only from the verified email: `requireResident(context, leaseId?)`, `requireOwner`, `requireVendor`, `requireOwnApplication` in `apps/resident-portal/src/server/identity.ts`. Every portal query must be scoped by what those return. "Missing" and "not yours" are the same NOT_FOUND. Portal endpoints never return staff-only fields (internal notes, owner approval notes to residents, other tenants' data, vendor costs to residents).
+- **Portal identity** comes only from the verified email: `requireResident(context, leaseId?)`, `requireOwner`, `requireVendor`, `requireOwnApplication` in `apps/resident-portal/src/server/identity.ts`. Every portal query must be scoped by what those return. "Missing" and "not yours" are the same NOT_FOUND. Portal functions never return staff-only fields (internal notes, owner approval notes to residents, other tenants' data, vendor costs to residents).
 - **Money only moves through the posting engine** `packages/shared/server/ledger.ts`: `postCharge`, `receivePayment`, `postCredit`, `refundCredit`, `applyDeposit`, `refundDeposit`, `postBill`, `payBills`, `postExpense`, `postOwnerMoney`, `postManagementFee`, `postTransfer`, `postJournalEntry`, `voidTransaction`; reads: `leaseBalances`, `leaseLedger`, `openCharges`, `openBills`, `bankBalances`, `propertyCash`, `collectedIncome`. **Never** write `Transactions`, `JournalLines` or `Allocations` directly. The header comment in `ledger.ts` explains every entry. Accounts are found by `systemKey` via `getChart()` (`server/accounts.ts`).
 - Leases: `packages/shared/server/leases.ts` provides `createLease`, `activateLease`, `postRecurringCharges`, `recordSignature`, `acceptRenewal` / `declineRenewal` (a renewal extends the SAME lease), `giveNotice`, `refreshLeaseName`, `upsertTenant`, `overlappingLeases`. Derived lease phase and unit occupancy: `packages/shared/leases.ts` (`leasePhase`, `unitOccupancy`, refs `L-1042` / `WO-1042` / `APP-201`).
 - Audit: every meaningful change writes `logActivity({...})` (`server/activity.ts`) with a finished `summary` fragment ("moved WO-1042 to Scheduled"). Timelines read `activityFor(column, id)`.
-- Inbox: `notify({ recipientIds, kind, title, body, link: '/work-orders/1042', entityType, entityId, actorId })` (`server/notify.ts`). Never notify the actor. `link` is a staff-app hash route.
+- Inbox: `notify({ recipientIds, kind, title, body, link: '/work-orders/1042', entityType, entityId, actorId })` (`server/notify.ts`). Never notify the actor. `link` is a staff-app path.
 - Email + conversations: `messagePerson(...)` writes a `Messages` row and optionally emails; `sendTriggered({ trigger, recipient, context })` sends the org's template if enabled; `leaseRecipients(leaseId)`; `threadKey('tenant'|'owner'|'vendor'|'applicant'|'work_order', id)`. Merge tags: `packages/shared/merge.ts`. Default templates: `packages/shared/templates.ts`. Settings: `getSettings()`, `portalLink`, `staffLink`.
 - Tasks created by the system: `ensureTask({ systemKey, ... })` in `server/automation.ts` (idempotent).
 - Numbers: `nextNumber('WorkOrders' | 'Leases' | 'Applications' | 'Transactions', start)`.
 - Files: frontend `uploadFile({ data, filename })` from `zitejs/upload` → `fileUrl`; store in `Documents` or JSON photo arrays `[{ url, name }]`. PDFs: `import { Pdf } from 'zitejs/pdf'` → `await Pdf.renderHtml({ html, filename })` → `{ url }` (server only).
 - AI (staff app only, optional): `ZITE_ANTHROPIC_ACCESS_TOKEN`; hand-written JSON schema with `client.messages.parse({ ..., output_config: { effort: 'low', format: { type: 'json_schema', schema } } })`, with no `name` key and no zod helper. Model `claude-opus-5`. Always ship a non-AI path and hide AI buttons when `integrations.ai` is false. Never use AI to decide on applicants (fair housing).
-- Scheduled endpoints: `schedule: { scheduleType: 'recurring', schedule: { frequency: 'daily', interval: 1, times: ['06:00'] }, timezone: 'America/Denver' }`; `context.user` is null on scheduled runs.
-- **Do not import `zod` from `packages/shared`** (root zod is v4; apps use zod 3).
+- Scheduled work is an automation: `createAutomation({ description, on: { type: 'schedule', frequency: 'daily', interval: 1, times: ['06:00'], timezone: 'America/Denver' }, run })` in `automations/<name>/src/index.ts`. There is no user on a scheduled run. Keep the logic in `packages/shared/server/` when a button also runs it (Settings → Automation → Run now calls the same `runAutomation()` as the daily automation).
+- **One zod.** The repo installs zod 4 and the code imports its v3-compatible API: `import { z } from 'zod/v3'`. Use the same import in new files.
 
 ## 5. Frontend rules (both apps)
 
-- Data: `@tanstack/react-query`. Callers from `zitejs/api`. Keys: each area owns a first/second segment (see the `qk` comment in the app's `lib/queries.ts`); invalidate by prefix after writes. Frequent actions (status changes, toggles, drags, assignments) are **optimistic** with rollback + toast on failure.
+- Data: `@tanstack/react-query`. Import a server function from `../functions/<name>.functions` and call it with `fn({ data })`. Keys: each area owns a first/second segment (see the `qk` comment in the app's `lib/queries.ts`); invalidate by prefix after writes. Frequent actions (status changes, toggles, drags, assignments) are **optimistic** with rollback + toast on failure.
 - Errors: `errorMessage(e, 'Fallback sentence')` from `lib/errors.ts` → `toast.error(...)`.
 - Never a spinner for page loads; use skeletons shaped like the content. Every list has a designed empty state and a filtered-empty state ("Nothing matches, clear filters").
 - Every destructive action confirms, and says what will happen. Prefer undo toasts where cheap.
@@ -128,12 +124,12 @@ See **§8 Staff UI kit**. Linear-dense: 13px base, 40px rows, `rounded-md` contr
 ### Portal (apps/resident-portal)
 - Consumer-grade, calm, 15px base, 40–48px touch targets, `rounded-xl` cards. Kit: `src/components/ui.tsx` (`Button`, `LinkButton`, `Card`, `Container`, `SectionHeading`, `StatusPill` with `Tone`, `Alert`, `EmptyState`, `PageSkeleton`, `FieldRow`, `inputClass`, `textareaClass`, `BackLink`, `PropertyGlyph`, `ProgressBar`, `Tip`), `ConfirmDialog.tsx`, `SignInPrompt.tsx`, `Layout.tsx` (header nav per area; the URL decides the area), `lib/format.ts`, `lib/upload.ts` (`uploadPortalFile`), `lib/queries.ts` (`usePortal`, `useMe`, `currentLease`, `retry`, `qk`), `lib/auth.tsx` (`useSession().signIn(hashPath)`).
 - The brand colour is the organization's (`useBrand`), used for ONE primary action per page, links and focus rings. `variant="ink"` for secondary emphasis.
-- Every page sets `useDocumentTitle('…')`. Pages are lazy-loaded from `App.tsx`; routes are fixed, so say so in the pull request if you need a new one.
+- Every page sets `useDocumentTitle('…')`. Pages are lazy-loaded from `App.tsx` and mounted by the file routes in `src/routes/`; routes are fixed, so say so in the pull request if you need a new one.
 - `Me` (from `getPortalMe`) has `resident` (leases, balance, counts), `owner`, `vendor`, `applicant`. Routes under `/resident`, `/owner`, `/vendor` are already gated by `RequireArea`.
 
 ## 6. Quality bar: check every item before you report done
 
-- [ ] Every button does something real, end to end, verified on the harness (endpoint called, DB changed, UI updated, toast shown).
+- [ ] Every button does something real, end to end, verified against a workspace (server function called, DB changed, UI updated, toast shown).
 - [ ] Loading skeleton, empty state, filtered-empty state, error state with retry.
 - [ ] Keyboard: Tab order sane, Enter submits forms, Esc closes dialogs, focus returns to the trigger. (Staff app: list shortcuts per §8.)
 - [ ] Optimistic updates for frequent actions; no double-submit (disable while pending).
@@ -145,9 +141,10 @@ See **§8 Staff UI kit**. Linear-dense: 13px base, 40px rows, `rounded-md` contr
 
 ## 7. Adding an area
 
-New endpoint files are fine; names must be unique and specific
-(`listLeaseCharges`, not `list`). Check `apps/<app>/src/api/` for collisions
-first, and run `npx zitejs generate` from the repo root afterwards.
+New server function files are fine; names must be unique and specific
+(`listLeaseCharges.functions.ts` exporting `listLeaseCharges`, not `list`). Check
+`apps/<app>/src/functions/` for collisions first. A new page needs a route file in
+`src/routes/`; `npm run check` regenerates the route tree.
 
 If you need a change in shared code (a bug in a shared component, a new shared
 helper, a new route, a new select option), say so in the pull request rather
@@ -158,9 +155,9 @@ to be added to the live database before code can use it.
 
 **Look at the reference implementation first**: Work Orders
 (`src/components/workOrders/*`, `src/pages/WorkOrdersPage.tsx`,
-`src/pages/WorkOrderPage.tsx`, endpoints `listWorkOrders`, `getWorkOrder`,
+`src/pages/WorkOrderPage.tsx`, server functions `listWorkOrders`, `getWorkOrder`,
 `createWorkOrder`, `updateWorkOrders`, `addWorkOrderComment`, `workOrderMoney`).
-Open `/#/work-orders` and
+Open `/work-orders` and
 match its density, keyboard model, empty states and copy. Every list page and
 record page in the staff app should feel like the same product.
 
@@ -175,7 +172,7 @@ record page in the staff app should feel like the same product.
 ### Page anatomy
 - **Every page** starts with `<PageHeader icon title breadcrumb? tabs? actions? />` (`components/shell/PageHeader.tsx`) and calls `useDocumentTitle('…')`. Header tabs are `[{ to, label, count?, active? }]`, route or `?tab=` based. The page's primary action is a small primary button in `actions` with its `Kbd` hint if it has a shortcut.
 - **List pages**: header + a list surface that fills `flex-1` (the list scrolls, not the page).
-- **Record pages**: `<DetailLayout header rail>` (`components/detail/DetailLayout.tsx`), main column (max 860px, or `wide`) + a 300px properties rail using `RailSection` / `RailRow` with ghost-chip triggers that open pickers in place. `SectionHeading` for main-column sections, `InlineTabs` for record sub-views (sync the tab to the URL `/:id/:tab`). History: `<Timeline activity messages />` + `<Composer modes onSend />` (`components/detail/Timeline.tsx`). Files: `<DocumentsPanel scope="leaseId" id={id} links={{ leaseId: id, propertyId, unitId }} showSharing={{ tenant: true }} />` (`components/detail/DocumentsPanel.tsx`; scopes `propertyId|unitId|leaseId|tenantId|ownerId|vendorId|workOrderId|applicationId`; endpoints `listDocuments`/`saveDocument`).
+- **Record pages**: `<DetailLayout header rail>` (`components/detail/DetailLayout.tsx`), main column (max 860px, or `wide`) + a 300px properties rail using `RailSection` / `RailRow` with ghost-chip triggers that open pickers in place. `SectionHeading` for main-column sections, `InlineTabs` for record sub-views (sync the tab to the URL `/:id/:tab`). History: `<Timeline activity messages />` + `<Composer modes onSend />` (`components/detail/Timeline.tsx`). Files: `<DocumentsPanel scope="leaseId" id={id} links={{ leaseId: id, propertyId, unitId }} showSharing={{ tenant: true }} />` (`components/detail/DocumentsPanel.tsx`; scopes `propertyId|unitId|leaseId|tenantId|ownerId|vendorId|workOrderId|applicationId`; server functions `listDocuments`/`saveDocument`).
 
 ### Lists (copy `WorkOrdersView.tsx`)
 - `useListState(surfaceKey, defaultOptions, defaultFilters)` (`lib/listState.ts`): layout/grouping/ordering/properties/showClosed + filters, remembered per surface; `isDirty`, `reset`.
@@ -184,7 +181,7 @@ record page in the staff app should feel like the same product.
 - Filters (`components/list/Filters.tsx`): describe them as data with `listFilter(field, label, icon, options)` / `singleFilter(...)`; render `<FilterMenu defs filters onChange/>` + `<FilterChips …/>`.
 - Rendering: `GroupedList` (sticky collapsible groups, `useCollapsedGroups`) with rows built on `RowShell` (40px, hover checkbox, focus bar, context menu via `menu`) and `Slot` (a plain button that mounts its picker only when clicked, never mount a popover per row). `Board` + `BoardCard` for kanban (optimistic `onMove`). `DataTable` for ledgers/rent rolls/reports (`columns: [{ key, header, cell, sort?, align: 'right' for money, width, hideBelow, footer }]`, optional selection/focus).
 - Bulk: `<BulkBar count noun onClear>` with `bulkButton`-styled triggers.
-- Saved views: `<SaveViewDialog scope config existing/>` + `parseViewConfig`; scopes `work_orders | leases | residents | applications | tasks | units` (endpoint `saveView`). A saved view renders at `/views/:id` through the registry in `pages/ViewPage.tsx`.
+- Saved views: `<SaveViewDialog scope config existing/>` + `parseViewConfig`; scopes `work_orders | leases | residents | applications | tasks | units` (server function `saveView`). A saved view renders at `/views/:id` through the registry in `pages/ViewPage.tsx`.
 - CSV: `downloadCsv(name, headers, rows)` (`lib/csv.ts`). Clipboard: `copyText(text, message)` (it toasts).
 
 ### Forms and pickers
@@ -204,11 +201,11 @@ record page in the staff app should feel like the same product.
 
 ### Already built: reuse, don't duplicate
 - **Work orders anywhere**: `<WorkOrdersView surfaceKey="property:<id>:work-orders" baseFilters={{ propertyIds: [id] }} lockedFilters={['propertyIds']} createDefaults={{ propertyId: id }} />` (also `unitIds`, `vendorIds`, `leaseId`, `tenantId`, `scheduleId`, `hideLocation`, `defaults`). New work order: `openCreate('workOrder', { propertyId, unitId, tenantId, vendorId, title, description, category, priority, source })`.
-- **Money on a lease**: `<LeaseLedger leaseId={id} />` (`components/accounting/LeaseLedger.tsx`), balance/past due/deposit summary, entries with running balance, void, waive, deposit apply/return, credit refund, CSV. `useLeaseLedger(leaseId)` + `afterPosting(qc)` (`components/accounting/ledgerData.ts`). Dialogs: `openCreate('payment' | 'charge' | 'credit', { leaseId, amount, description, accountId, chargeId, tenantId })`; `DepositDialog`, `VoidDialog` (any transaction id) in `components/accounting/LedgerDialogs.tsx`. Endpoints: `getLeaseLedger`, `postLeaseMoney`, `voidLedgerTransaction`.
-- **Search** endpoint `search({ query, kinds, limit })` for pickers and the palette.
+- **Money on a lease**: `<LeaseLedger leaseId={id} />` (`components/accounting/LeaseLedger.tsx`), balance/past due/deposit summary, entries with running balance, void, waive, deposit apply/return, credit refund, CSV. `useLeaseLedger(leaseId)` + `afterPosting(qc)` (`components/accounting/ledgerData.ts`). Dialogs: `openCreate('payment' | 'charge' | 'credit', { leaseId, amount, description, accountId, chargeId, tenantId })`; `DepositDialog`, `VoidDialog` (any transaction id) in `components/accounting/LedgerDialogs.tsx`. Server functions: `getLeaseLedger`, `postLeaseMoney`, `voidLedgerTransaction`.
+- **Search** server function `search` (input `{ query, kinds, limit }`) for pickers and the palette.
 
 ### Keyboard conventions
 Global (don't rebind): `⌘K` palette, `C` new work order, `⇧P` receive payment, `⇧H` new charge, `G` then a letter to navigate, `?` shortcuts, `[` sidebar, `/` search the current list, `⌘↵` submit. Lists: J/K, X, ⌘A, Enter, Space, Esc. Property shortcuts on list rows and record pages follow the work-order model (`S` status, `P` priority, `A` assign, `D` due, `I` assign to me), reuse those letters for the equivalent property in your area; add any new shortcuts to `ShortcutsDialog` in the same change.
 
 ### Permissions in the UI
-Hide actions a role can't take (`ws.can('payables.manage')`); pages are already gated in `App.tsx` by capability. The server is the authority, every endpoint calls `assertCan`.
+Hide actions a role can't take (`ws.can('payables.manage')`); pages are already gated by capability (the `need` on each route, checked by `Page` in `App.tsx`). The server is the authority: every server function calls `assertCan`.

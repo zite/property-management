@@ -1,4 +1,4 @@
-import type { BootstrapOutputType } from 'zitejs/api';
+import type { BootstrapOutputType } from '../functions/bootstrap.functions';
 
 /**
  * Types derived from endpoint schemas, so the client can never drift from

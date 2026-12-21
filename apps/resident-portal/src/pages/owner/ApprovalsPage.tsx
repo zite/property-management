@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Check, CheckCircle2, ChevronDown, FileText, History, MessageSquare, Wrench, X } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { respondToApproval } from 'zitejs/api';
+import { respondToApproval } from '../../functions/respondToApproval.functions';
 import { cn } from '@project/components/lib/utils';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { ownerKeys, useOwnerApprovals, type Approval, type OwnerApprovals } from '../../components/owner/data';
@@ -55,7 +55,7 @@ function PendingCard({ a, currency }: { a: Approval; currency: string }) {
   const [open, setOpen] = useState<'Approved' | 'Declined' | null>(null);
   const [showThread, setShowThread] = useState(false);
   const respond = useMutation({
-    mutationFn: (v: { decision: 'Approved' | 'Declined'; note: string }) => respondToApproval({ workOrderId: a.id, decision: v.decision, note: v.note || null }),
+    mutationFn: (v: { decision: 'Approved' | 'Declined'; note: string }) => respondToApproval({ data: { workOrderId: a.id, decision: v.decision, note: v.note || null } }),
     onMutate: async v => {
       await qc.cancelQueries({ queryKey: ownerKeys.approvals });
       const prev = qc.getQueryData<OwnerApprovals>(ownerKeys.approvals);

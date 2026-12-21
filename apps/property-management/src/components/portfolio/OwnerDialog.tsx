@@ -1,8 +1,8 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router';
 import { toast } from 'sonner';
-import { saveOwner } from 'zitejs/api';
+import { saveOwner } from '../../functions/saveOwner.functions';
 import { DISTRIBUTION_METHODS, OWNER_TYPES, SWATCHES } from '@project/shared/constants';
 import { useAppActions } from '../../lib/app-actions';
 import { errorMessage } from '../../lib/errors';
@@ -105,12 +105,12 @@ export default function OwnerDialog({ open, onOpenChange, defaults = {} }: Creat
     setPending(true);
     try {
       if (editId) {
-        const res = await saveOwner({ action: 'update', id: editId, fields });
+        const res = await saveOwner({ data: { action: 'update', id: editId, fields } });
         afterPortfolioWrite(qc);
         toast.success(res.changed ? `Saved ${fields.name}` : 'No changes to save');
         close();
       } else {
-        const res = await saveOwner({ action: 'create', fields });
+        const res = await saveOwner({ data: { action: 'create', fields } });
         afterPortfolioWrite(qc);
         toast.success(`Added ${fields.name}`, returnTo ? { description: 'Selected as the owner of your new property.' } : { action: { label: 'Open', onClick: () => navigate(`/owners/${res.id}`) } });
         close(res.id);

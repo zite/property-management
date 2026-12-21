@@ -1,5 +1,5 @@
-import { z } from 'zod';
-import { ZiteError } from 'zitejs/backend';
+import { z } from 'zod/v3';
+import { ZiteError } from 'zitejs/start';
 import { zite } from 'zitejs/db';
 import { daysBetween, formatDay, isDay, todayIn } from '@project/shared/dates';
 import { formatMoney } from '@project/shared/money';

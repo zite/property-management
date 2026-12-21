@@ -17,7 +17,7 @@ const tailwindConfig: Config = {
         mono: ['var(--font-mono)', ...defaultTheme.fontFamily.mono],
       },
       fontSize: {
-        // Business-app density, identical to the resident portal so a class means the same
+        // Business-app density, identical to keystone-portal so a class means the same
         // size in both apps. A property manager is not an engineer living in a tracker
         // all day — the working band is 14px, not 12/13px.
         '2xs': ['12px', '16px'],

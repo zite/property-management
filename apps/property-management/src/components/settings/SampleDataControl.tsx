@@ -1,9 +1,9 @@
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
 import { useSyncExternalStore, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router';
 import { toast } from 'sonner';
-import { seedWorkspace } from 'zitejs/api';
+import { seedWorkspace } from '../../functions/seedWorkspace.functions';
 import { useAppActions } from '../../lib/app-actions';
 import { errorMessage } from '../../lib/errors';
 import { useWorkspace } from '../../lib/workspace';
@@ -44,7 +44,7 @@ async function loadSample(qc: QueryClient) {
   try {
     let done = false;
     for (let i = 0; i < 60 && !done; i++) {
-      const res = await seedWorkspace({});
+      const res = await seedWorkspace({ data: {} });
       setRunning(res.message);
       done = res.done;
       if (!done && res.phase.endsWith(':running')) await new Promise(r => setTimeout(r, 2500));

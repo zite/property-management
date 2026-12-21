@@ -2,7 +2,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Landmark } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { postLeaseMoney, voidLedgerTransaction } from 'zitejs/api';
+import { postLeaseMoney } from '../../functions/postLeaseMoney.functions';
+import { voidLedgerTransaction } from '../../functions/voidLedgerTransaction.functions';
 import { PAYMENT_METHODS, type PaymentMethod } from '@project/shared/constants';
 import { errorMessage } from '../../lib/errors';
 import { todayString } from '../../lib/format';
@@ -60,8 +61,8 @@ export function DepositDialog({ action, leaseId, onOpenChange }: { action: Depos
     setError(null);
     try {
       const res = action === 'applyDeposit'
-        ? await postLeaseMoney({ action, leaseId, amount, date })
-        : await postLeaseMoney({ action, leaseId, amount, date, paymentMethod: method, reference: reference.trim() || undefined, bankAccountId: bankAccountId ?? undefined });
+        ? await postLeaseMoney({ data: { action, leaseId, amount, date } })
+        : await postLeaseMoney({ data: { action, leaseId, amount, date, paymentMethod: method, reference: reference.trim() || undefined, bankAccountId: bankAccountId ?? undefined } });
       afterPosting(qc);
       toast.success(copy.done, { description: `Balance now ${ws.money(res.balance)}` });
       onOpenChange(false);
@@ -130,7 +131,7 @@ export function VoidDialog({ target, onOpenChange, onVoided }: { target: VoidTar
     if (reason.trim().length < 3) return setError('Say why it’s being voided — it stays on the record.');
     setPending(true);
     try {
-      await voidLedgerTransaction({ id: target.id, reason: reason.trim() });
+      await voidLedgerTransaction({ data: { id: target.id, reason: reason.trim() } });
       afterPosting(qc);
       toast.success(`${target.kind} #${target.number} voided`);
       onVoided?.();

@@ -1,9 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, Ban, BookOpen, Building2, Download, HandCoins, Mail, MessageSquare, Plus, Receipt, Wallet } from 'lucide-react';
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from '@/lib/router';
 import { toast } from 'sonner';
-import { sendLateNotices } from 'zitejs/api';
+import { sendLateNotices } from '../../functions/sendLateNotices.functions';
 import { DropdownMenuItem, DropdownMenuSeparator } from '@project/components/ui/dropdown-menu';
 import { cn } from '@project/components/lib/utils';
 import { useAppActions } from '../../lib/app-actions';
@@ -105,7 +105,7 @@ function useLateNotices() {
     setSending(true);
     const id = toast.loading(owing.length === 1 ? 'Sending late notice…' : `Sending ${owing.length} late notices…`);
     try {
-      const res = await sendLateNotices({ leaseIds: owing.map(l => l.id) });
+      const res = await sendLateNotices({ data: { leaseIds: owing.map(l => l.id) } });
       void qc.invalidateQueries({ queryKey: ['accounting', 'receivables'] });
       void qc.invalidateQueries({ queryKey: ['messages'] });
       void qc.invalidateQueries({ queryKey: ['activity'] });

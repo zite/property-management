@@ -1,6 +1,6 @@
 import { BarChart3, ChevronRight, Clock, Search, X } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router';
 import { cn } from '@project/components/lib/utils';
 import { REPORT_GROUPS, REPORTS, REPORT_BY_KEY, type ReportDef } from '../components/reports/catalog';
 import { REPORT_ICONS } from '../components/reports/bits';
@@ -150,7 +150,7 @@ export function ReportsPage() {
                       {focused && <span className="absolute inset-y-0 left-0 w-[2px] bg-primary/70" aria-hidden />}
                       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border bg-subtle text-muted-foreground [&_svg]:h-3.5 [&_svg]:w-3.5">{REPORT_ICONS[d.key] ?? <BarChart3 />}</span>
                       <a
-                        href={`#/reports/${d.key}`}
+                        href={`/reports/${d.key}`}
                         onClick={e => {
                           e.preventDefault();
                           e.stopPropagation();

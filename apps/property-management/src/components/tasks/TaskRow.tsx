@@ -1,6 +1,6 @@
 import { Building2, Check, ClipboardList, DoorOpen, FileSignature, KeyRound, UserRound, Wrench, X, Zap } from 'lucide-react';
 import { memo, type MouseEvent, type ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router';
 import { cn } from '@project/components/lib/utils';
 import { COLORS } from '@project/shared/constants';
 import { shortDate } from '../../lib/format';

@@ -1,9 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Building2, Plus, Receipt, Wrench, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router';
 import { toast } from 'sonner';
-import { createBill } from 'zitejs/api';
+import { createBill } from '../../functions/createBill.functions';
 import { workOrderRef } from '@project/shared/leases';
 import { fromCents, toCents } from '@project/shared/money';
 import { errorMessage } from '../../lib/errors';
@@ -100,11 +100,11 @@ export default function BillDialog({ open, onOpenChange, defaults = {} }: Create
     if (Object.keys(next).length) return;
     setPending(true);
     try {
-      const res = await createBill({
+      const res = await createBill({ data: {
         vendorId: vendorId!, date, dueDate: dueDate!, reference: reference.trim() || undefined, description: description.trim() || undefined, notes: notes.trim() || undefined,
         attachmentUrl: attachmentUrl ?? undefined, workOrderId: workOrderId ?? undefined, unitId: str('unitId') ?? undefined,
         lines: filled.map(l => ({ accountId: l.accountId!, propertyId: l.propertyId!, amount: l.amount!, memo: l.memo.trim() || undefined })),
-      });
+      } });
       afterPosting(qc);
       toast.success(`Bill #${res.number} entered`, { description: `${vendor?.name ?? 'Vendor'} · ${ws.money(res.total)} due ${shortDate(dueDate)}`, action: { label: 'Open', onClick: () => navigate(`/accounting/payables/${res.id}`) } });
       onOpenChange(false);

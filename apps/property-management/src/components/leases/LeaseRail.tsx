@@ -1,9 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { CalendarDays, CheckCircle2, Download, ExternalLink, FileText, Mail, MoreHorizontal, Phone, Plus, UserMinus, UserRound } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router';
 import { toast } from 'sonner';
-import { updateLease } from 'zitejs/api';
+import { updateLease } from '../../functions/updateLease.functions';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@project/components/ui/dropdown-menu';
 import { Switch } from '@project/components/ui/switch';
 import { cn } from '@project/components/lib/utils';
@@ -46,7 +46,7 @@ export function LeaseRail({ detail, controls }: { detail: LeaseDetail; controls:
     const prev = qc.getQueryData<LeaseDetail>(key);
     if (prev) qc.setQueryData<LeaseDetail>(key, { ...prev, lease: { ...prev.lease, ...p } });
     try {
-      await updateLease({ action: 'patch', leaseId: l.id, patch: p });
+      await updateLease({ data: { action: 'patch', leaseId: l.id, patch: p } });
       afterLeaseChange(qc);
       toast.success(success);
     } catch (e) {
@@ -58,7 +58,7 @@ export function LeaseRail({ detail, controls }: { detail: LeaseDetail; controls:
   const person = async (input: { action: 'setRole'; tenantId: string; role: string } | { action: 'removePerson'; tenantId: string }, name: string) => {
     if (input.action === 'removePerson' && !(await app.confirm({ title: `Remove ${name} from the lease?`, description: 'They stay in Residents with their history. Their name comes off this lease and its ledger.', confirmLabel: 'Remove', destructive: true }))) return;
     try {
-      const res = input.action === 'setRole' ? await updateLease({ action: 'setRole', leaseId: l.id, tenantId: input.tenantId, role: input.role as 'Primary' }) : await updateLease({ action: 'removePerson', leaseId: l.id, tenantId: input.tenantId });
+      const res = input.action === 'setRole' ? await updateLease({ data: { action: 'setRole', leaseId: l.id, tenantId: input.tenantId, role: input.role as 'Primary' } }) : await updateLease({ data: { action: 'removePerson', leaseId: l.id, tenantId: input.tenantId } });
       afterLeaseChange(qc);
       toast.success(res.message);
     } catch (e) {

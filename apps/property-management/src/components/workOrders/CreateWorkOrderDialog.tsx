@@ -1,9 +1,10 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Building2, Loader2, Sparkles, Tag, Wrench } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router';
 import { toast } from 'sonner';
-import { aiTriageWorkOrder, createWorkOrder } from 'zitejs/api';
+import { aiTriageWorkOrder } from '../../functions/aiTriageWorkOrder.functions';
+import { createWorkOrder } from '../../functions/createWorkOrder.functions';
 import { Switch } from '@project/components/ui/switch';
 import { PRIORITY_DUE_DAYS, WORK_ORDER_CATEGORIES, WORK_ORDER_PRIORITIES, type WorkOrderCategory, type WorkOrderPriority } from '@project/shared/constants';
 import { workOrderRef } from '@project/shared/leases';
@@ -119,7 +120,7 @@ export default function CreateWorkOrderDialog({ open, onOpenChange, defaults = {
     }
     setTriage({ loading: true });
     try {
-      const res = await aiTriageWorkOrder({ text });
+      const res = await aiTriageWorkOrder({ data: { text } });
       setDraft(d => ({ ...d, category: res.category, priority: res.priority, title: d.title.trim() ? d.title : res.title }));
       setTriage({ loading: false, reason: res.reason, ai: res.ai });
     } catch (e) {
@@ -139,7 +140,7 @@ export default function CreateWorkOrderDialog({ open, onOpenChange, defaults = {
     }
     setPending(true);
     try {
-      const res = await createWorkOrder({
+      const res = await createWorkOrder({ data: {
         title: draft.title.trim(),
         description: draft.description.trim() || undefined,
         propertyId: draft.propertyId!,
@@ -158,7 +159,7 @@ export default function CreateWorkOrderDialog({ open, onOpenChange, defaults = {
         photos: draft.photos,
         notifyResident: Boolean(resident) && draft.notifyResident,
         inspectionId: str(defaults.inspectionId),
-      });
+      } });
       invalidate(qc, 'workOrders', 'bootstrap', 'dashboard', 'units', 'properties', 'vendors', 'leases');
       toast.success(`${workOrderRef(res.number)} created`, { description: draft.title.trim(), action: { label: 'Open', onClick: () => navigate(`/work-orders/${res.number}`) } });
       if (createMore) {

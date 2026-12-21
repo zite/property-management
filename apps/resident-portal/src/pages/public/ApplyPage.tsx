@@ -1,9 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, ArrowRight, ChevronDown, ClipboardCheck, SearchX, Send } from 'lucide-react';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from '@/lib/router';
 import { toast } from 'sonner';
-import { saveApplicationDraft, submitApplication } from 'zitejs/api';
+import { saveApplicationDraft } from '../../functions/saveApplicationDraft.functions';
+import { submitApplication } from '../../functions/submitApplication.functions';
 import { cn } from '@project/components/lib/utils';
 import { StepFields } from '../../components/apply/ApplySteps';
 import { focusField } from '../../components/apply/fields';
@@ -139,7 +140,7 @@ function ApplyFlow({ data, slug, email }: { data: ApplicationDetail; slug: strin
 
   const autosave = useAutosave<ApplicationForm>({
     save: async value => {
-      const res = await saveApplicationDraft({ slug, id: idRef.current, form: value });
+      const res = await saveApplicationDraft({ data: { slug, id: idRef.current, form: value } });
       idRef.current = res.id;
       setAppId(res.id);
       if (res.created) {
@@ -262,7 +263,7 @@ function ApplyFlow({ data, slug, email }: { data: ApplicationDetail; slug: strin
   };
 
   const submit = useMutation({
-    mutationFn: () => submitApplication({ id: idRef.current!, consent, signature }),
+    mutationFn: () => submitApplication({ data: { id: idRef.current!, consent, signature } }),
     onSuccess: res => {
       try {
         localStorage.removeItem(storageKey);

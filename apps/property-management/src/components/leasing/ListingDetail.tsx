@@ -1,8 +1,8 @@
 import { CalendarClock, Copy, ExternalLink, Eye, FileText, Inbox, Loader2, Plus, Sparkles, TriangleAlert, UsersRound, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router';
 import { toast } from 'sonner';
-import { aiListingDescription } from 'zitejs/api';
+import { aiListingDescription } from '../../functions/aiListingDescription.functions';
 import { cn } from '@project/components/lib/utils';
 import { PET_POLICIES } from '@project/shared/constants';
 import { applicationRef } from '@project/shared/leases';
@@ -154,7 +154,7 @@ export function ListingMain({ detail }: { detail: Detail }) {
     setDrafting(true);
     const before = l.description;
     try {
-      const res = await aiListingDescription({ listingId: l.id, amenities: l.amenities });
+      const res = await aiListingDescription({ data: { listingId: l.id, amenities: l.amenities } });
       await update(l.id, { description: res.description });
       toast.success(res.ai ? 'Drafted with AI — read it over before publishing' : 'Drafted from the unit’s details', { action: { label: 'Undo', onClick: () => save({ description: before }, 'Description restored') } });
     } catch (e) {

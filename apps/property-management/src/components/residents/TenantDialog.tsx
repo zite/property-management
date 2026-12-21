@@ -1,9 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from '@/lib/router';
 import { toast } from 'sonner';
-import { saveTenant } from 'zitejs/api';
+import { saveTenant } from '../../functions/saveTenant.functions';
 import { errorMessage } from '../../lib/errors';
 import { invalidate } from '../../lib/queries';
 import { Field, FieldRow, TextArea, TextInput } from '../form/fields';
@@ -62,7 +62,7 @@ export default function TenantDialog({ open, onOpenChange, defaults = {} }: Crea
       return;
     }
     const t = window.setTimeout(() => {
-      saveTenant({ action: 'checkEmail', email, excludeId: tenantId ?? undefined })
+      saveTenant({ data: { action: 'checkEmail', email, excludeId: tenantId ?? undefined } })
         .then(res => setDuplicates(res.duplicates ?? []))
         .catch(() => undefined);
     }, 350);
@@ -86,7 +86,7 @@ export default function TenantDialog({ open, onOpenChange, defaults = {} }: Crea
     setPending(true);
     try {
       const record = Object.fromEntries(Object.entries(draft).map(([k, v]) => [k, v.trim()])) as Draft;
-      const res = tenantId ? await saveTenant({ action: 'update', id: tenantId, record }) : await saveTenant({ action: 'create', record });
+      const res = tenantId ? await saveTenant({ data: { action: 'update', id: tenantId, record } }) : await saveTenant({ data: { action: 'create', record } });
       invalidate(qc, 'residents', 'leases', 'search', 'activity');
       const id = res.id!;
       if (tenantId) toast.success(`${record.name} updated`);

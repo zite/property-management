@@ -4,10 +4,10 @@ import {
 } from 'lucide-react';
 import { useRef, useState, type ReactNode } from 'react';
 import ReactMarkdown from 'react-markdown';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router';
 import remarkGfm from 'remark-gfm';
 import { toast } from 'sonner';
-import { saveRecurringCharge } from 'zitejs/api';
+import { saveRecurringCharge } from '../../functions/saveRecurringCharge.functions';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@project/components/ui/dropdown-menu';
 import { cn } from '@project/components/lib/utils';
 import type { LeasePhase } from '@project/shared/constants';
@@ -359,7 +359,7 @@ export function RecurringChargesSection({ detail, controls }: { detail: LeaseDet
   const remove = async (r: LeaseDetail['recurring'][number]) => {
     if (!(await app.confirm({ title: `Remove ${r.description}?`, description: 'It has never billed, so nothing on the ledger changes.', confirmLabel: 'Remove', destructive: true }))) return;
     try {
-      const res = await saveRecurringCharge({ action: 'delete', id: r.id });
+      const res = await saveRecurringCharge({ data: { action: 'delete', id: r.id } });
       afterLeaseChange(qc, { money: true });
       toast.success(res.message);
     } catch (e) {

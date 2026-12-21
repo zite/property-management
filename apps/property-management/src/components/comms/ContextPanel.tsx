@@ -1,6 +1,6 @@
 import { CalendarClock, ExternalLink, FileCheck2, Flag, Mail, Phone, Plus, ShieldAlert, ShieldCheck, UserRound, Wrench } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router';
 import { cn } from '@project/components/lib/utils';
 import type { ApplicationStatus } from '@project/shared/constants';
 import { applicationRef, leaseRef, workOrderRef } from '@project/shared/leases';

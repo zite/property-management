@@ -1,9 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, Camera, Check, ChevronDown, Flag, ImagePlus, Loader2, MoreHorizontal, NotebookPen, Plus, RotateCcw, Trash2, Wrench, X } from 'lucide-react';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router';
 import { toast } from 'sonner';
-import { saveInspection } from 'zitejs/api';
+import { saveInspection } from '../../functions/saveInspection.functions';
 import { uploadFile } from 'zitejs/upload';
 import { cn } from '@project/components/lib/utils';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger } from '@project/components/ui/dropdown-menu';
@@ -390,25 +390,25 @@ export function InspectionWalkthrough({ detail, autosave, locked, keyboard }: { 
     const name = newItem.trim();
     if (!name) return setAddingTo(null);
     setNewItem('');
-    await structural('Couldn’t add the item', () => saveInspection({ action: 'addItem', id: i.id, areaId: area.id, name }) as Promise<{ areas?: InspectionArea[] }>);
+    await structural('Couldn’t add the item', () => saveInspection({ data: { action: 'addItem', id: i.id, areaId: area.id, name } }) as Promise<{ areas?: InspectionArea[] }>);
   };
 
   const removeItem = async (area: InspectionArea, item: InspectionItem) => {
     if ((item.condition || item.notes || item.photos.length) && !(await app.confirm({ title: `Remove ${item.name}?`, description: 'Its rating, notes and photos are removed from this inspection.', confirmLabel: 'Remove item', destructive: true }))) return;
-    await structural('Couldn’t remove the item', () => saveInspection({ action: 'removeItem', id: i.id, areaId: area.id, itemId: item.id }) as Promise<{ areas?: InspectionArea[] }>);
+    await structural('Couldn’t remove the item', () => saveInspection({ data: { action: 'removeItem', id: i.id, areaId: area.id, itemId: item.id } }) as Promise<{ areas?: InspectionArea[] }>);
   };
 
   const removeArea = async (area: InspectionArea) => {
     const s = areaStats([area]);
     if (!(await app.confirm({ title: `Remove ${area.name}?`, description: s.rated ? `${s.rated} rated ${s.rated === 1 ? 'item' : 'items'} and their notes and photos are removed from this inspection.` : 'The room and its items are removed from this inspection’s checklist.', confirmLabel: 'Remove room', destructive: true }))) return;
-    await structural('Couldn’t remove the room', () => saveInspection({ action: 'removeArea', id: i.id, areaId: area.id }) as Promise<{ areas?: InspectionArea[] }>);
+    await structural('Couldn’t remove the room', () => saveInspection({ data: { action: 'removeArea', id: i.id, areaId: area.id } }) as Promise<{ areas?: InspectionArea[] }>);
   };
 
   const addArea = async () => {
     const name = (newArea ?? '').trim();
     setNewArea(null);
     if (!name) return;
-    await structural('Couldn’t add the room', () => saveInspection({ action: 'addArea', id: i.id, name }) as Promise<{ areas?: InspectionArea[] }>);
+    await structural('Couldn’t add the room', () => saveInspection({ data: { action: 'addArea', id: i.id, name } }) as Promise<{ areas?: InspectionArea[] }>);
     window.setTimeout(() => document.getElementById(`area-${areas[areas.length - 1]?.id}`)?.nextElementSibling?.scrollIntoView({ behavior: 'smooth' }), 150);
   };
 
@@ -421,7 +421,7 @@ export function InspectionWalkthrough({ detail, autosave, locked, keyboard }: { 
       return { ...old, areas: next, inspection: { ...old.inspection, status: old.inspection.status === 'Scheduled' ? 'In progress' : old.inspection.status, stats: areaStats(next) } };
     });
     try {
-      await autosave.enqueue(() => saveInspection({ action: 'fillArea', id: i.id, areaId: area.id, condition }));
+      await autosave.enqueue(() => saveInspection({ data: { action: 'fillArea', id: i.id, areaId: area.id, condition } }));
       toast.success(`${unrated.length} ${unrated.length === 1 ? 'item' : 'items'} in ${area.name} marked ${condition}`);
     } catch (e) {
       toast.error(errorMessage(e, `Couldn’t update ${area.name}`));

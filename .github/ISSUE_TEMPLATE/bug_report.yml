@@ -53,7 +53,7 @@ body:
       label: Errors
       description: >
         Anything in the browser console, plus the run in your workspace's logs if
-        an endpoint failed. Redact anything private first.
+        a server function or automation failed. Redact anything private first.
       render: text
 
   - type: input

@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Lock } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { saveAccount } from 'zitejs/api';
+import { saveAccount } from '../../functions/saveAccount.functions';
 import { ACCOUNT_TYPES, type AccountSubtype, type AccountType } from '@project/shared/constants';
 import { errorMessage } from '../../lib/errors';
 import { invalidate } from '../../lib/queries';
@@ -72,7 +72,7 @@ export function AccountDialog({ account, onOpenChange, suggestedNumber }: { acco
     if (Object.keys(next).length) return;
     setPending(true);
     try {
-      await saveAccount({ id: account?.id, number: number.trim(), name: name.trim(), accountType, subtype, description: description.trim(), tenantCharge, billExpense, bankName: bankName.trim(), accountLast4: last4.trim(), active });
+      await saveAccount({ data: { id: account?.id, number: number.trim(), name: name.trim(), accountType, subtype, description: description.trim(), tenantCharge, billExpense, bankName: bankName.trim(), accountLast4: last4.trim(), active } });
       invalidate(qc, 'bootstrap', 'accounting');
       toast.success(account ? 'Account saved' : `Account ${number.trim()} added`);
       onOpenChange(false);

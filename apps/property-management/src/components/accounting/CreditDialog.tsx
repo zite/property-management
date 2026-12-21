@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Receipt } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { postLeaseMoney } from 'zitejs/api';
+import { postLeaseMoney } from '../../functions/postLeaseMoney.functions';
 import { errorMessage } from '../../lib/errors';
 import { todayString } from '../../lib/format';
 import { useWorkspace } from '../../lib/workspace';
@@ -63,10 +63,10 @@ export default function CreditDialog({ open, onOpenChange, defaults = {} }: Crea
     if (Object.keys(next).length) return;
     setPending(true);
     try {
-      const res = await postLeaseMoney({
+      const res = await postLeaseMoney({ data: {
         action: 'credit', leaseId: leaseId!, amount: amount!, date, accountId: accountId ?? undefined, description: description.trim() || account?.name,
         allocations: manual ? Object.entries(allocations).filter(([, v]) => v > 0).map(([chargeId, v]) => ({ chargeId, amount: v })) : undefined,
-      });
+      } });
       afterPosting(qc);
       toast.success(`Credited ${ws.money(amount!)}`, { description: `Balance now ${ws.money(res.balance)}` });
       onOpenChange(false);

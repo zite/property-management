@@ -1,5 +1,5 @@
 import { ListChecks, Plus } from 'lucide-react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from '@/lib/router';
 import { Kbd, Tip } from '../components/primitives/bits';
 import { PageHeader, useDocumentTitle } from '../components/shell/PageHeader';
 import { canManageTasks, type TaskScope } from '../components/tasks/data';

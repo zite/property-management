@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Receipt, Wrench } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { workOrderMoney } from 'zitejs/api';
+import { workOrderMoney } from '../../functions/workOrderMoney.functions';
 import { workOrderRef } from '@project/shared/leases';
 import { errorMessage } from '../../lib/errors';
 import { addDays, todayString } from '../../lib/format';
@@ -70,22 +70,22 @@ export function WorkOrderMoneyDialog({ kind, workOrder: w, onOpenChange }: { kin
       setPending(true);
       if (kind === 'requestApproval') {
         if (!amount || amount <= 0) return setError('Enter the estimate the owner is approving.');
-        await workOrderMoney({ action: 'requestApproval', workOrderId: w.id, amount, note: note.trim() || undefined });
+        await workOrderMoney({ data: { action: 'requestApproval', workOrderId: w.id, amount, note: note.trim() || undefined } });
         toast.success('Approval requested', { description: 'The work order is on hold until the owner answers.' });
       } else if (kind === 'recordApproval') {
-        await workOrderMoney({ action: 'recordApproval', workOrderId: w.id, decision, note: note.trim() || undefined });
+        await workOrderMoney({ data: { action: 'recordApproval', workOrderId: w.id, decision, note: note.trim() || undefined } });
         toast.success(decision === 'Approved' ? 'Owner approval recorded' : 'Owner decline recorded');
       } else if (kind === 'bill') {
         if (!vendorId) return setError('Choose the vendor who sent the bill.');
         if (!amount || amount <= 0) return setError('Enter the bill amount.');
         if (!accountId) return setError('Choose the expense account.');
         if (!dueDate) return setError('Choose when the bill is due.');
-        await workOrderMoney({ action: 'bill', workOrderId: w.id, vendorId, amount, accountId, date, dueDate, reference: reference.trim() || undefined, description: description.trim() || undefined });
+        await workOrderMoney({ data: { action: 'bill', workOrderId: w.id, vendorId, amount, accountId, date, dueDate, reference: reference.trim() || undefined, description: description.trim() || undefined } });
         toast.success('Bill entered', { description: `It’s in payables, due ${dueDate}.` });
         invalidateMoney(qc);
       } else if (kind === 'chargeResident') {
         if (!amount || amount <= 0) return setError('Enter the amount to charge.');
-        await workOrderMoney({ action: 'chargeResident', workOrderId: w.id, amount, date, dueDate: dueDate ?? undefined, description: description.trim() || undefined, accountId: accountId ?? undefined });
+        await workOrderMoney({ data: { action: 'chargeResident', workOrderId: w.id, amount, date, dueDate: dueDate ?? undefined, description: description.trim() || undefined, accountId: accountId ?? undefined } });
         toast.success('Charge posted to the resident’s ledger');
         invalidateMoney(qc);
       }

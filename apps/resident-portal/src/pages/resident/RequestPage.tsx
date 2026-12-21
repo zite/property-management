@@ -1,9 +1,12 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { CalendarClock, Check, DoorOpen, Images, Lock, MessageSquare, Star, Wrench, XCircle } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams } from '@/lib/router';
 import { toast } from 'sonner';
-import { addRequestMessage, cancelRequest, markResidentMessagesRead, rateRequest } from 'zitejs/api';
+import { addRequestMessage } from '../../functions/addRequestMessage.functions';
+import { cancelRequest } from '../../functions/cancelRequest.functions';
+import { markResidentMessagesRead } from '../../functions/markResidentMessagesRead.functions';
+import { rateRequest } from '../../functions/rateRequest.functions';
 import { cn } from '@project/components/lib/utils';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { CategoryGlyph, EmergencyCard, LoadError, Panel, RequestStatusPill, ResidentSkeleton } from '../../components/resident/bits';
@@ -39,7 +42,7 @@ export default function RequestPage() {
   useEffect(() => {
     if (!unread || marked.current || !leaseId || isDemoPreview()) return;
     marked.current = true;
-    markResidentMessagesRead({ leaseId, workOrderNumber: number })
+    markResidentMessagesRead({ data: { leaseId, workOrderNumber: number } })
       .then(() => {
         void qc.invalidateQueries({ queryKey: qk.me });
         void qc.invalidateQueries({ queryKey: rk.requests(leaseId) });
@@ -64,7 +67,7 @@ function RequestView({ d, leaseId, myName }: { d: ResidentRequestDetail; leaseId
   const key = rk.request(leaseId, r.number);
 
   const cancel = useMutation({
-    mutationFn: (reason: string) => cancelRequest({ leaseId, number: r.number, reason }),
+    mutationFn: (reason: string) => cancelRequest({ data: { leaseId, number: r.number, reason } }),
     onSuccess: () => {
       setCancelOpen(false);
       toast.success(`${r.ref} was canceled.`);
@@ -144,7 +147,7 @@ function RequestView({ d, leaseId, myName }: { d: ResidentRequestDetail; leaseId
                 maxAttachments={6}
                 hint="The office and whoever is handling your request will see this."
                 send={async payload => {
-                  const res = await addRequestMessage({ leaseId, number: r.number, body: payload.body, attachments: payload.attachments });
+                  const res = await addRequestMessage({ data: { leaseId, number: r.number, body: payload.body, attachments: payload.attachments } });
                   qc.setQueryData<ResidentRequestDetail>(key, prev =>
                     prev ? { ...prev, messages: [...prev.messages, res.message], request: { ...prev.request, photos: [...prev.request.photos, ...payload.attachments.filter(a => /\.(png|jpe?g|gif|webp|heic|heif|avif)$/i.test(a.name) && !prev.request.photos.some(p => p.url === a.url))] } } : prev,
                   );
@@ -242,7 +245,7 @@ function RateCard({ d, leaseId }: { d: ResidentRequestDetail; leaseId: string })
   const [problem, setProblem] = useState<string | null>(null);
 
   const save = useMutation({
-    mutationFn: () => rateRequest({ leaseId, number: r.number, rating, feedback: feedback.trim() }),
+    mutationFn: () => rateRequest({ data: { leaseId, number: r.number, rating, feedback: feedback.trim() } }),
     onMutate: () => {
       // Show the rating as saved straight away; roll back if it fails.
       const key = rk.request(leaseId, r.number);

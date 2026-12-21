@@ -1,9 +1,10 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Building2, Download, MoreHorizontal, Pause, Pencil, Play, Plus, Repeat, SquareArrowOutUpRight, Trash2, Wrench, Zap } from 'lucide-react';
 import { useCallback, useMemo, useState, type MouseEvent } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from '@/lib/router';
 import { toast } from 'sonner';
-import { generateScheduleNow, saveSchedule } from 'zitejs/api';
+import { generateScheduleNow } from '../functions/generateScheduleNow.functions';
+import { saveSchedule } from '../functions/saveSchedule.functions';
 import { cn } from '@project/components/lib/utils';
 import { ContextMenuItem, ContextMenuSeparator, ContextMenuShortcut } from '@project/components/ui/context-menu';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@project/components/ui/dropdown-menu';
@@ -64,7 +65,7 @@ function useGenerate() {
     if (busy) return;
     setBusy(s.id);
     try {
-      const res = await generateScheduleNow({ id: s.id, expectedNextDueOn: s.nextDueOn });
+      const res = await generateScheduleNow({ data: { id: s.id, expectedNextDueOn: s.nextDueOn } });
       invalidate(qc, 'schedules', 'workOrders', 'bootstrap', 'dashboard');
       if (res.created && res.number) {
         toast.success(`${workOrderRef(res.number)} created`, { description: `“${s.title}”, due ${fullDate(res.dueDate)}. Next due ${fullDate(res.nextDueOn)}.`, action: { label: 'Open', onClick: () => navigate(`/work-orders/${res.number}`) } });
@@ -194,7 +195,7 @@ export function SchedulesPage() {
   const remove = async (s: ScheduleRow) => {
     if (!(await app.confirm({ title: `Delete “${s.title}”?`, description: s.workOrderCount ? `No more work orders will be created. The ${s.workOrderCount} it already created stay, without a link back to the schedule. Pausing keeps the history instead.` : 'No more work orders will be created from it. Pausing keeps it for later instead.', confirmLabel: 'Delete schedule', destructive: true }))) return;
     try {
-      await saveSchedule({ action: 'delete', id: s.id });
+      await saveSchedule({ data: { action: 'delete', id: s.id } });
       invalidate(qc, 'schedules');
       if (selectedId === s.id) setParams({});
       toast.success(`Deleted “${s.title}”`);
@@ -219,7 +220,7 @@ export function SchedulesPage() {
     // One at a time: the platform refuses bursts of parallel writes.
     for (const s of changing) {
       try {
-        await saveSchedule({ action: 'setActive', id: s.id, active });
+        await saveSchedule({ data: { action: 'setActive', id: s.id, active } });
         done++;
       } catch (e) {
         toast.error(errorMessage(e, `Couldn’t ${active ? 'resume' : 'pause'} “${s.title}”`));

@@ -1,7 +1,8 @@
 # Contributing
 
-Thanks for taking the time. This is a **Zite solution** (a database plus 2 apps), so
-contributing to it is a little different from a library, and mostly easier.
+Thanks for taking the time. This is a **Zite solution** (a database plus 2 apps and
+3 automations), so contributing to it is a little different from a library, and mostly
+easier.
 
 ## What we're looking for
 
@@ -17,42 +18,38 @@ Please open an issue before a large change, so we can agree the shape first.
 
 ## Getting a workspace to develop against
 
-Endpoints in `src/api/` run on Zite's runtime, not on your machine, so you need a
-workspace of your own before the app will load data. Install the template into one
-by following [Install it in your own workspace](README.md#install-it-in-your-own-workspace).
-It takes a few minutes. For data to work against, load the sample company from
-the bottom of Settings → Organization.
+Server functions (`src/functions/*.functions.ts`) and automations run on Zite's
+runtime, not on your machine, and there is no local database, so you need a workspace
+of your own before the app will load data. Install the solution into one by following
+[Install it in your own workspace](README.md#install-it-in-your-own-workspace). It
+takes a few minutes. For data to work against, load the sample company from the
+bottom of Settings → Organization.
 
-Then:
+Then make your changes in a Zite sandbox over MCP (or in the Zite editor): edit,
+`check_app`, `commit`, and `publish_app` the apps and automations you changed. To work
+from a clone of this repo, copy your changes into the sandbox the same way the install
+prompt copies the repo.
+
+Locally you can install, check and build:
 
 ```bash
-yarn install
-cp .env.example .env.local   # put your workspace id in ZITE_BASE_ID
-yarn dev
+npm install
+npm run check   # route tree, type-check and loader rules for every app and automation
+npm run build   # vite build of every app and automation
 ```
-
-The frontend hot-reloads locally. **Endpoint changes only take effect once they are
-deployed to your workspace.** Edit them in a Zite sandbox and `commit`, or push and
-pull them in. This catches everyone once.
 
 ## Before you open a pull request
 
 ```bash
-yarn generate    # only if you added, renamed or deleted an endpoint
-yarn run check   # tsc + endpoint bundling + vite build
+npm run check
+npm run build
 ```
 
-`zitejs check` reports `bundle endpoints ✗` with no error on an app this size. That
-is a 1 MB stdout buffer in the checker, not your change. The `tsc` and `vite build`
-lines are the ones that matter. For real endpoint errors:
-
-```bash
-npx zitejs bundle --app property-management > /tmp/b.json   # read endpointErrors
-```
+CI runs the same two commands on every pull request.
 
 **A clean type-check is not proof.** SQL identifier mistakes and bad joins only
-surface at runtime, because `zite.sql()` takes strings. Exercise the endpoints you
-touched against a real workspace and check the logs before calling it done.
+surface at runtime, because `zite.sql()` takes strings. Exercise the server functions
+you touched against a real workspace and check the logs before calling it done.
 
 ## House rules for the code
 
@@ -60,12 +57,13 @@ These are load-bearing. See
 [Decisions worth knowing](README.md#decisions-worth-knowing-before-extending-it)
 for the why.
 
-- **Never trust an id for who is acting.** Endpoints resolve the actor from the
-  session, never from an id in the request.
-- **Re-validate input on the server.** Zite does not enforce an endpoint's
-  `inputSchema`.
-- **No `zod` in `packages/shared`.** The root has zod 4 and endpoints use the app's
-  zod 3; importing it there breaks one of them.
+- **Never trust an id for who is acting.** Server functions resolve the actor from
+  the session, never from an id in the request.
+- **Validate input on the server.** Declare the schema with `.validator(...)` and
+  parse it in the handler with `parseInput`, so a bad request gets a sentence a person
+  can read.
+- **One zod.** The repo has zod 4 and the code imports its v3-compatible API
+  (`import { z } from 'zod/v3'`). Use the same import in new files.
 - **Foreign keys are text.** Cast the uuid side in joins
   (`a.id::text = b."aId"`), and remember unset text is `''`, never `NULL`, so
   `IS NULL` matches nothing.

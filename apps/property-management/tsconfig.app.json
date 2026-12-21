@@ -1,38 +1,31 @@
 {
-  "extends": "./tsconfig.json",
   "compilerOptions": {
     "tsBuildInfoFile": "./.tsbuildinfo",
-    "target": "ES2020",
-    "useDefineForClassFields": true,
-    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "module": "ESNext",
-    "skipLibCheck": true,
-
-    /* Bundler mode */
     "moduleResolution": "bundler",
+    "customConditions": ["zite-start"],
+    "jsx": "react-jsx",
+    "types": ["vite/client"],
+    "skipLibCheck": true,
     "allowImportingTsExtensions": true,
     "isolatedModules": true,
     "moduleDetection": "force",
     "noEmit": true,
-    "jsx": "react-jsx",
-
-    /* import React from "react" */
-    "allowSyntheticDefaultImports": true,
-
-    /* Incremental compilation */
     "incremental": true,
-
-    /* Linting - matching typechecker.ts settings */
-    /* We don't want to be too strict, this is mainly focused on whether the app */
-    /* compiles, or if there are explicit type errors like passing wrong props */
     "strict": false,
-    "noUnusedLocals": false,
-    "noUnusedParameters": false,
-    "noImplicitAny": false,
+    "strictNullChecks": true,
     "noFallthroughCasesInSwitch": true,
-    "noUncheckedSideEffectImports": true,
-    "strictNullChecks": true
+    "paths": {
+      "@/*": ["./src/*"],
+      "~/*": ["./src/*"],
+      "@project/components/*": ["../../packages/components/*"],
+      "zitejs/db": ["../../.zite/db.ts"],
+      "zitejs/integrations": ["./.zite/integrations/index.ts"],
+      "zitejs/email": ["./.zite/integrations/email.ts"]
+    }
   },
-  "include": ["src", ".zite", "zite.auth.ts", ".zite/user-extensions.d.ts", ".zite/env.d.ts"],
+  "include": ["src", ".zite", ".zite/*.d.ts", "../../.zite/*.d.ts", "vite.config.ts"],
   "exclude": ["node_modules", "dist"]
 }

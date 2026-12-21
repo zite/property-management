@@ -1,6 +1,6 @@
 import { BookOpen, Building2, CircleDashed, Download, Layers, NotebookPen, Plus, Wrench } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router';
 import { DropdownMenuItem } from '@project/components/ui/dropdown-menu';
 import { cn } from '@project/components/lib/utils';
 import { TRANSACTION_KINDS } from '@project/shared/constants';

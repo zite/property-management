@@ -1,9 +1,9 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ClipboardList, Eye, Link2, PenLine, Plus, TriangleAlert, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router';
 import { toast } from 'sonner';
-import { previewMessage } from 'zitejs/api';
+import { previewMessage } from '../../functions/previewMessage.functions';
 import { cn } from '@project/components/lib/utils';
 import { useAppActions, type ComposeOptions, type ComposeRecipient } from '../../lib/app-actions';
 import { errorMessage } from '../../lib/errors';
@@ -78,7 +78,7 @@ export default function ComposeDialog({ open, onOpenChange, options }: { open: b
   const needsRender = hasTags(`${debounced.subject}\n${debounced.body}`);
   const preview = useQuery({
     queryKey: [...mk.preview, refs, needsRender ? debounced : null, context?.workOrderId ?? null, context?.propertyId ?? null],
-    queryFn: () => previewMessage({ recipients: refs, subject: debounced.subject, body: debounced.body, context: { workOrderId: context?.workOrderId ?? null, propertyId: context?.propertyId ?? null } }),
+    queryFn: () => previewMessage({ data: { recipients: refs, subject: debounced.subject, body: debounced.body, context: { workOrderId: context?.workOrderId ?? null, propertyId: context?.propertyId ?? null } } }),
     enabled: open && refs.length > 0,
     placeholderData: keepPreviousData,
     staleTime: 30_000,
@@ -97,7 +97,7 @@ export default function ComposeDialog({ open, onOpenChange, options }: { open: b
 
   const pickTemplate = async (id: string) => {
     try {
-      const res = await previewMessage({ recipients: refs.slice(0, 1), templateId: id });
+      const res = await previewMessage({ data: { recipients: refs.slice(0, 1), templateId: id } });
       if (!res.template) return;
       if (body.trim() && body.trim() !== res.template.body.trim() && !(await app.confirm({ title: `Use “${res.template.name}”?`, description: 'It replaces the subject and message you’ve written.', confirmLabel: 'Replace' }))) return;
       setSubject(res.template.subject);

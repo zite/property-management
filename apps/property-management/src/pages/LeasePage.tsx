@@ -1,6 +1,6 @@
 import { Ban, ChevronDown, ChevronUp, HandCoins, KeyRound, Link2, LogOut, MessageSquare, MoreHorizontal, Pencil, Repeat } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from '@/lib/router';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@project/components/ui/dropdown-menu';
 import type { LeasePhase } from '@project/shared/constants';
 import { leaseRef } from '@project/shared/leases';

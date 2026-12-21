@@ -3,8 +3,9 @@ import { loadStripe, type Stripe } from '@stripe/stripe-js';
 import { useMutation } from '@tanstack/react-query';
 import { ArrowLeft, CheckCircle2, Clock, Lock } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { confirmRentPayment, createRentPayment } from 'zitejs/api';
+import { Link } from '@/lib/router';
+import { confirmRentPayment } from '../../functions/confirmRentPayment.functions';
+import { createRentPayment } from '../../functions/createRentPayment.functions';
 import { cn } from '@project/components/lib/utils';
 import { errorMessage } from '../../lib/errors';
 import { formatMoney, shortDate } from '../../lib/format';
@@ -34,7 +35,7 @@ export function PayOnline({ leaseId, ledger, brandColor }: { leaseId: string; le
   // Some bank payments leave the page to authenticate and come back with the intent in the URL.
   const returned = useRef(false);
   const confirmReturn = useMutation({
-    mutationFn: (intentId: string) => confirmRentPayment({ leaseId, intentId }),
+    mutationFn: (intentId: string) => confirmRentPayment({ data: { leaseId, intentId } }),
     onSuccess: res => {
       void refresh();
       if (res.status === 'Succeeded') setStage({ step: 'done', amount: res.amount, receiptNumber: res.receiptNumber });
@@ -139,7 +140,7 @@ function AmountStep({ leaseId, ledger, onReady }: { leaseId: string; ledger: Res
   const [problem, setProblem] = useState<string | null>(null);
 
   const create = useMutation({
-    mutationFn: (amount: number) => createRentPayment({ leaseId, amount }),
+    mutationFn: (amount: number) => createRentPayment({ data: { leaseId, amount } }),
     onSuccess: res => onReady({ intentId: res.intentId, clientSecret: res.clientSecret, amount: res.amount }),
     onError: e => setProblem(errorMessage(e, "We couldn't start the payment. Try again.")),
   });
@@ -248,7 +249,7 @@ function CheckoutForm({ leaseId, intentId, amount, currency, onBack, onDone }: {
         return;
       }
       if (paymentIntent && paymentIntent.id !== intentId) throw new Error('Payment mismatch');
-      const res = await confirmRentPayment({ leaseId, intentId });
+      const res = await confirmRentPayment({ data: { leaseId, intentId } });
       if (res.status === 'Succeeded' || res.status === 'Processing') onDone(res.status, res.receiptNumber);
       else if (res.status === 'Failed') setProblem(res.message ?? 'Your payment didn’t go through.');
       else setProblem('Your payment hasn’t finished yet. Check your payments in a minute before trying again.');

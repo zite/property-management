@@ -1,8 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Clock, MessageSquare, Phone, Wrench } from 'lucide-react';
 import { useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
-import { markResidentMessagesRead, sendResidentMessage } from 'zitejs/api';
+import { Link } from '@/lib/router';
+import { markResidentMessagesRead } from '../../functions/markResidentMessagesRead.functions';
+import { sendResidentMessage } from '../../functions/sendResidentMessage.functions';
 import { EmergencyCard, LoadError, ResidentSkeleton } from '../../components/resident/bits';
 import { Conversation } from '../../components/resident/Conversation';
 import { LeaseSwitcher, ResidentHeader } from '../../components/resident/ResidentHeader';
@@ -26,7 +27,7 @@ export default function MessagesPage() {
   useEffect(() => {
     if (!unreadIds || !leaseId || lastMarked.current === unreadIds || isDemoPreview()) return;
     lastMarked.current = unreadIds;
-    markResidentMessagesRead({ leaseId })
+    markResidentMessagesRead({ data: { leaseId } })
       .then(() => {
         void qc.invalidateQueries({ queryKey: qk.me });
         void qc.invalidateQueries({ queryKey: rk.home(leaseId) });
@@ -67,7 +68,7 @@ export default function MessagesPage() {
               placeholder={`Write to ${d.organizationName}…`}
               maxAttachments={10}
               send={async payload => {
-                const res = await sendResidentMessage({ leaseId, subject: payload.subject, body: payload.body, attachments: payload.attachments });
+                const res = await sendResidentMessage({ data: { leaseId, subject: payload.subject, body: payload.body, attachments: payload.attachments } });
                 qc.setQueryData<ResidentMessages>(key, prev => (prev ? { ...prev, messages: [...prev.messages, res.message] } : prev));
                 void qc.invalidateQueries({ queryKey: rk.home(leaseId) });
               }}

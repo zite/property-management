@@ -1,9 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Archive, ArchiveRestore, Building2, CircleDashed, Download, Home, Link2, Pencil, Plus, SquareArrowOutUpRight, UserRound, UserRoundCog, Wrench } from 'lucide-react';
 import { memo, useCallback, useEffect, useMemo, useState, type MouseEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router';
 import { toast } from 'sonner';
-import { saveProperty } from 'zitejs/api';
+import { saveProperty } from '../functions/saveProperty.functions';
 import { ContextMenuItem, ContextMenuSeparator, ContextMenuShortcut } from '@project/components/ui/context-menu';
 import { DropdownMenuItem } from '@project/components/ui/dropdown-menu';
 import { cn } from '@project/components/lib/utils';
@@ -171,7 +171,7 @@ export function PropertiesPage() {
     const changing = ids.filter(id => (ws.propertyById.get(id)?.managerId ?? null) !== managerId);
     if (!changing.length) return;
     try {
-      for (const id of changing) await saveProperty({ action: 'update', id, fields: { managerId } });
+      for (const id of changing) await saveProperty({ data: { action: 'update', id, fields: { managerId } } });
       afterPortfolioWrite(qc);
       const who = managerId ? ws.memberName(managerId) : 'no manager';
       toast.success(changing.length === 1 ? `${ws.propertyName(changing[0])} → ${who}` : `${plural(changing.length, 'property', 'properties')} → ${who}`);
@@ -473,7 +473,7 @@ function PropertyMenu({ rows, onManager }: { rows: Row[]; onManager: () => void 
     const restoring = r.status === 'Archived';
     if (!restoring && !(await app.confirm({ title: `Archive ${r.name}?`, description: 'It leaves lists, pickers and reports. Its units, leases and books are kept, and you can restore it any time.', confirmLabel: 'Archive property', destructive: true }))) return;
     try {
-      await saveProperty({ action: restoring ? 'unarchive' : 'archive', id: r.id });
+      await saveProperty({ data: { action: restoring ? 'unarchive' : 'archive', id: r.id } });
       afterPortfolioWrite(qc);
       toast.success(restoring ? `Restored ${r.name}` : `Archived ${r.name}`);
     } catch (e) {

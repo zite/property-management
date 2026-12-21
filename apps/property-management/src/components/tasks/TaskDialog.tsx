@@ -1,9 +1,10 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Building2, DoorOpen, Link2, Search, Tag, Wrench } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router';
 import { toast } from 'sonner';
-import { saveTask, search } from 'zitejs/api';
+import { saveTask } from '../../functions/saveTask.functions';
+import { search } from '../../functions/search.functions';
 import { Switch } from '@project/components/ui/switch';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@project/components/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@project/components/ui/popover';
@@ -137,10 +138,10 @@ export default function TaskDialog({ open, onOpenChange, defaults = {} }: Create
     const links = Object.fromEntries(LINK_KEYS.map(k => [k, draft.link && KEY_OF[draft.link.kind] === k ? draft.link.id : draft.context[k] ?? null])) as Record<LinkKey, string | null>;
     setPending(true);
     try {
-      const res = await saveTask({
+      const res = await saveTask({ data: {
         id: taskId ?? undefined,
         task: { title: draft.title.trim(), description: draft.description.trim(), assigneeId: draft.assigneeId, dueDate: draft.dueDate, priority: draft.priority, category: draft.category, ...links },
-      });
+      } });
       invalidate(qc, 'tasks', 'bootstrap', 'dashboard', 'activity');
       if (editing) {
         toast.success('Task updated');
@@ -358,7 +359,7 @@ function WorkOrderSearchPicker({ value, onChange, trigger, open, onOpenChange }:
   const [q, setQ] = useState('');
   const { data, isFetching } = useQuery({
     queryKey: ['search', 'picker', 'workOrders', q],
-    queryFn: () => search({ query: q, limit: 12, kinds: ['workOrders'] }),
+    queryFn: () => search({ data: { query: q, limit: 12, kinds: ['workOrders'] } }),
     enabled: open,
     staleTime: 15_000,
     placeholderData: prev => prev,

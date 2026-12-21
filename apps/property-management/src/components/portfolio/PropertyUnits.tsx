@@ -1,6 +1,6 @@
 import { BedDouble, CircleDashed, DollarSign, Download, Home, Plus, TrendingDown } from 'lucide-react';
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router';
 import { DropdownMenuCheckboxItem, DropdownMenuItem } from '@project/components/ui/dropdown-menu';
 import { Popover, PopoverContent, PopoverTrigger } from '@project/components/ui/popover';
 import { cn } from '@project/components/lib/utils';

@@ -1,10 +1,13 @@
 import { useInfiniteQuery, useQuery, useQueryClient, type InfiniteData, type QueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import { toast } from 'sonner';
-import {
-  getAnnouncement, getThread, listAnnouncements, listThreads, markThreadRead, sendAnnouncement, sendMessages,
-  type GetAnnouncementOutputType, type GetThreadOutputType, type ListAnnouncementsOutputType, type ListThreadsOutputType, type SendMessagesInputType, type SendMessagesOutputType,
-} from 'zitejs/api';
+import { getAnnouncement, type GetAnnouncementOutputType } from '../../functions/getAnnouncement.functions';
+import { getThread, type GetThreadOutputType } from '../../functions/getThread.functions';
+import { listAnnouncements, type ListAnnouncementsOutputType } from '../../functions/listAnnouncements.functions';
+import { listThreads, type ListThreadsOutputType } from '../../functions/listThreads.functions';
+import { markThreadRead } from '../../functions/markThreadRead.functions';
+import { sendAnnouncement } from '../../functions/sendAnnouncement.functions';
+import { sendMessages, type SendMessagesInputType, type SendMessagesOutputType } from '../../functions/sendMessages.functions';
 import { MERGE_TAGS } from '@project/shared/merge';
 import type { ComposeRecipient } from '../../lib/app-actions';
 import { errorMessage } from '../../lib/errors';
@@ -55,7 +58,7 @@ export const threadPath = (key: string) => `/messages/${key}`;
 export function useThreads(filter: ThreadFilter, search: string) {
   return useInfiniteQuery({
     queryKey: mk.threads(filter, search),
-    queryFn: ({ pageParam }) => listThreads({ filter, search: search || undefined, limit: 60, cursor: pageParam ?? null }),
+    queryFn: ({ pageParam }) => listThreads({ data: { filter, search: search || undefined, limit: 60, cursor: pageParam ?? null } }),
     initialPageParam: null as ThreadPage['nextCursor'],
     getNextPageParam: last => last.nextCursor,
     staleTime: 15_000,
@@ -67,7 +70,7 @@ export function useThreads(filter: ThreadFilter, search: string) {
 export function useThread(key: string | null) {
   return useQuery({
     queryKey: mk.thread(key ?? ''),
-    queryFn: () => getThread({ thread: key! }),
+    queryFn: () => getThread({ data: { thread: key! } }),
     enabled: Boolean(key),
     staleTime: 10_000,
     refetchInterval: 45_000,
@@ -112,7 +115,7 @@ export function useThreadReadState() {
     async (key: string, read: boolean, opts: { silent?: boolean } = {}) => {
       const undo = applyUnread(qc, key, read ? 0 : 1);
       try {
-        const res = await markThreadRead({ thread: key, read });
+        const res = await markThreadRead({ data: { thread: key, read } });
         if (!read && res.unread === 0) {
           undo();
           toast('Nothing to mark unread', { description: 'Only replies from them can be unread — this conversation has none yet.' });
@@ -150,7 +153,7 @@ export async function sendToPeople(input: Omit<SendPeopleInput, 'recipients' | '
   let stalls = 0;
   while (queue.length) {
     const chunk = queue.slice(0, 20);
-    const res = await sendMessages({ ...input, mode: 'people', recipients: chunk });
+    const res = await sendMessages({ data: { ...input, mode: 'people', recipients: chunk } });
     results.push(...res.results);
     const handled = new Set(res.results.map(r => `${r.kind}:${r.id}`));
     const rest = chunk.filter(r => !handled.has(`${r.kind}:${r.id}`));
@@ -179,13 +182,13 @@ export function summarizeResults(results: SendResult[]) {
 // ── Announcements ───────────────────────────────────────────────────────────
 
 export function useAnnouncements() {
-  return useQuery({ queryKey: mk.announcementList, queryFn: () => listAnnouncements({}), staleTime: 15_000 });
+  return useQuery({ queryKey: mk.announcementList, queryFn: () => listAnnouncements({ data: {} }), staleTime: 15_000 });
 }
 
 export function useAnnouncement(id: string | null) {
   return useQuery({
     queryKey: mk.announcement(id ?? ''),
-    queryFn: () => getAnnouncement({ id: id! }),
+    queryFn: () => getAnnouncement({ data: { id: id! } }),
     enabled: Boolean(id),
     staleTime: 5_000,
     retry: retryUnlessNotFound,
@@ -214,7 +217,7 @@ export async function runAnnouncementSend(qc: QueryClient, id: string, rawTitle:
     toast.loading(`Sending “${title}”…`, { id: toastId });
     let next: 'send' | 'resume' | 'continue' = mode;
     for (let i = 0; i < 400; i++) {
-      const r = await sendAnnouncement({ mode: next, id });
+      const r = await sendAnnouncement({ data: { mode: next, id } });
       totals = { sent: totals.sent + r.sent, emailed: totals.emailed + r.emailed, failed: totals.failed + r.failed, portalOnly: totals.portalOnly + r.portalOnly };
       void qc.invalidateQueries({ queryKey: mk.announcement(id) });
       void qc.invalidateQueries({ queryKey: mk.announcementList });

@@ -1,6 +1,6 @@
 import { Check, Minus } from 'lucide-react';
 import { Fragment } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router';
 import { ROLES } from '@project/shared/constants';
 import { can, CAPABILITIES, ROLE_DESCRIPTIONS, type Capability } from '@project/shared/roles';
 import { plural } from '../../lib/format';

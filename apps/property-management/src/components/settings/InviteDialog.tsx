@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { inviteTeamMember } from 'zitejs/api';
+import { inviteTeamMember } from '../../functions/inviteTeamMember.functions';
 import { cn } from '@project/components/lib/utils';
 import { ROLES, type Role } from '@project/shared/constants';
 import { ROLE_DESCRIPTIONS } from '@project/shared/roles';
@@ -47,7 +47,7 @@ export function InviteDialog({ open, onOpenChange, defaultRole }: { open: boolea
     if (Object.keys(e).length) return;
     setPending(true);
     try {
-      const res = await inviteTeamMember({ email: clean, role, name: name.trim() || undefined, title: title.trim() || undefined });
+      const res = await inviteTeamMember({ data: { email: clean, role, name: name.trim() || undefined, title: title.trim() || undefined } });
       invalidate(qc, 'settings', 'bootstrap');
       onOpenChange(false);
       if (res.delivery === 'Sent') {

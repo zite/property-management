@@ -1,9 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Ban, CalendarDays, CircleCheck, ExternalLink, FileSignature, Inbox, KeyRound, Lock, Mail, MessageSquare, Phone, TriangleAlert, Undo2, UserRound } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router';
 import { toast } from 'sonner';
-import { addApplicationMessage } from 'zitejs/api';
+import { addApplicationMessage } from '../../functions/addApplicationMessage.functions';
 import { cn } from '@project/components/lib/utils';
 import { applicationRef, leaseRef } from '@project/shared/leases';
 import { useAppActions } from '../../lib/app-actions';
@@ -85,7 +85,7 @@ export function ApplicationMain({ detail, onDecide }: { detail: ApplicationDetai
   useEffect(() => {
     if (detail.unread > 0 && !markedRead.current) {
       markedRead.current = true;
-      void addApplicationMessage({ mode: 'read', applicationId: a.id }).then(() => invalidate(qc, 'bootstrap', 'inbox', 'messages')).catch(() => undefined);
+      void addApplicationMessage({ data: { mode: 'read', applicationId: a.id } }).then(() => invalidate(qc, 'bootstrap', 'inbox', 'messages')).catch(() => undefined);
     }
   }, [a.id, detail.unread]);
 
@@ -95,7 +95,7 @@ export function ApplicationMain({ detail, onDecide }: { detail: ApplicationDetai
   ];
   const send = async ({ mode, body }: { mode: string; body: string }) => {
     try {
-      const res = await addApplicationMessage(mode === 'note' ? { mode: 'note', applicationId: a.id, body } : { mode: 'applicant', applicationId: a.id, body });
+      const res = await addApplicationMessage({ data: mode === 'note' ? { mode: 'note', applicationId: a.id, body } : { mode: 'applicant', applicationId: a.id, body } });
       await qc.invalidateQueries({ queryKey: lk.applicationDetail(a.number ?? 0) });
       invalidate(qc, 'messages', 'inbox');
       if (mode !== 'note') {

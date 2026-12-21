@@ -1,6 +1,6 @@
 import { AlertTriangle, ArrowDownToLine, ArrowUpFromLine, Building2, CheckCircle2, Download, Percent, Send, UserRound, Users } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router';
 import { DropdownMenuItem, DropdownMenuSeparator } from '@project/components/ui/dropdown-menu';
 import { cn } from '@project/components/lib/utils';
 import { periodLabel } from '@project/shared/dates';

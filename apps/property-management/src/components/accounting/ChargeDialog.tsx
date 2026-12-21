@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Receipt } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { postLeaseMoney } from 'zitejs/api';
+import { postLeaseMoney } from '../../functions/postLeaseMoney.functions';
 import { errorMessage } from '../../lib/errors';
 import { todayString } from '../../lib/format';
 import { useWorkspace } from '../../lib/workspace';
@@ -48,7 +48,7 @@ export default function ChargeDialog({ open, onOpenChange, defaults = {} }: Crea
     if (Object.keys(next).length) return;
     setPending(true);
     try {
-      const res = await postLeaseMoney({ action: 'charge', leaseId: leaseId!, accountId: accountId!, amount: amount!, date, dueDate: dueDate ?? date, description: description.trim() || account?.name });
+      const res = await postLeaseMoney({ data: { action: 'charge', leaseId: leaseId!, accountId: accountId!, amount: amount!, date, dueDate: dueDate ?? date, description: description.trim() || account?.name } });
       afterPosting(qc);
       toast.success(`Charged ${ws.money(amount!)}`, { description: `${description.trim() || account?.name} · balance now ${ws.money(res.balance)}` });
       onOpenChange(false);

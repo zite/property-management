@@ -1,11 +1,16 @@
 import { keepPreviousData, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import { toast } from 'sonner';
-import {
-  getApplication, getInquiry, getListing, listApplications, listInquiries, listListings, listVacancies, saveInquiry, saveListing, updateApplication,
-  type GetApplicationOutputType, type GetInquiryOutputType, type GetListingOutputType, type ListApplicationsInputType, type ListApplicationsOutputType,
-  type ListInquiriesInputType, type ListInquiriesOutputType, type ListListingsOutputType, type ListVacanciesOutputType, type SaveInquiryInputType, type SaveListingInputType,
-} from 'zitejs/api';
+import { getApplication, type GetApplicationOutputType } from '../../functions/getApplication.functions';
+import { getInquiry, type GetInquiryOutputType } from '../../functions/getInquiry.functions';
+import { getListing, type GetListingOutputType } from '../../functions/getListing.functions';
+import { listApplications, type ListApplicationsInputType, type ListApplicationsOutputType } from '../../functions/listApplications.functions';
+import { listInquiries, type ListInquiriesInputType, type ListInquiriesOutputType } from '../../functions/listInquiries.functions';
+import { listListings, type ListListingsOutputType } from '../../functions/listListings.functions';
+import { listVacancies, type ListVacanciesOutputType } from '../../functions/listVacancies.functions';
+import { saveInquiry, type SaveInquiryInputType } from '../../functions/saveInquiry.functions';
+import { saveListing, type SaveListingInputType } from '../../functions/saveListing.functions';
+import { updateApplication } from '../../functions/updateApplication.functions';
 import { APPLICATION_STATUSES, INQUIRY_STATUSES, type ApplicationStatus } from '@project/shared/constants';
 import { applicationRef } from '@project/shared/leases';
 import { errorMessage } from '../../lib/errors';
@@ -56,31 +61,31 @@ export const lk = {
 export const APP_NAV_ORDER_KEY = 'property-management:applications:order';
 
 export function useApplications(filters: ApplicationFilters, opts: { enabled?: boolean } = {}) {
-  return useQuery({ queryKey: lk.applicationList(filters), queryFn: () => listApplications({ filters }), placeholderData: keepPreviousData, staleTime: 20_000, enabled: opts.enabled ?? true });
+  return useQuery({ queryKey: lk.applicationList(filters), queryFn: () => listApplications({ data: { filters } }), placeholderData: keepPreviousData, staleTime: 20_000, enabled: opts.enabled ?? true });
 }
 
 export function useApplication(number: number | null) {
-  return useQuery({ queryKey: lk.applicationDetail(number ?? 0), queryFn: () => getApplication({ number: number! }), enabled: Boolean(number), retry: retryUnlessNotFound, staleTime: 10_000 });
+  return useQuery({ queryKey: lk.applicationDetail(number ?? 0), queryFn: () => getApplication({ data: { number: number! } }), enabled: Boolean(number), retry: retryUnlessNotFound, staleTime: 10_000 });
 }
 
 export function useInquiries(filters: InquiryFilters) {
-  return useQuery({ queryKey: lk.inquiryList(filters), queryFn: () => listInquiries({ filters }), placeholderData: keepPreviousData, staleTime: 20_000 });
+  return useQuery({ queryKey: lk.inquiryList(filters), queryFn: () => listInquiries({ data: { filters } }), placeholderData: keepPreviousData, staleTime: 20_000 });
 }
 
 export function useInquiry(id: string | null) {
-  return useQuery({ queryKey: lk.inquiryDetail(id ?? ''), queryFn: () => getInquiry({ id: id! }), enabled: Boolean(id), retry: retryUnlessNotFound, staleTime: 10_000 });
+  return useQuery({ queryKey: lk.inquiryDetail(id ?? ''), queryFn: () => getInquiry({ data: { id: id! } }), enabled: Boolean(id), retry: retryUnlessNotFound, staleTime: 10_000 });
 }
 
 export function useListings() {
-  return useQuery({ queryKey: lk.listingList, queryFn: () => listListings({}), staleTime: 30_000 });
+  return useQuery({ queryKey: lk.listingList, queryFn: () => listListings({ data: {} }), staleTime: 30_000 });
 }
 
 export function useListing(id: string | null | undefined) {
-  return useQuery({ queryKey: lk.listingDetail(id ?? ''), queryFn: () => getListing({ id: id! }), enabled: Boolean(id), retry: retryUnlessNotFound, staleTime: 10_000 });
+  return useQuery({ queryKey: lk.listingDetail(id ?? ''), queryFn: () => getListing({ data: { id: id! } }), enabled: Boolean(id), retry: retryUnlessNotFound, staleTime: 10_000 });
 }
 
 export function useVacancies() {
-  return useQuery({ queryKey: lk.vacancies, queryFn: () => listVacancies({}), staleTime: 30_000 });
+  return useQuery({ queryKey: lk.vacancies, queryFn: () => listVacancies({ data: {} }), staleTime: 30_000 });
 }
 
 /** Everything a leasing write can change elsewhere: sidebar counts, the inbox, tasks, units. */
@@ -207,7 +212,7 @@ export function useApplicationActions() {
         return { ...old, application: { ...old.application, ...next, screeningNotes: patch.screeningNotes ?? old.application.screeningNotes } };
       });
       try {
-        const res = await updateApplication({ ids: [...ids], patch });
+        const res = await updateApplication({ data: { ids: [...ids], patch } });
         refreshSoon(qc, 'applications', targets.length > 1 ? 400 : 1200);
         if (opts.toast !== false && (opts.toast || targets.length > 1)) toast.success(opts.toast || `Updated ${res.updated} of ${targets.length} applications`);
       } catch (e) {
@@ -230,7 +235,7 @@ export function useApplicationActions() {
         qc.setQueryData<ApplicationDetail>(detailKey, { ...prev, application: { ...prev.application, screening, status, screeningDone: screening.filter(c => c.result !== 'Pending').length, screeningFlags: screening.filter(c => c.result === 'Concern' || c.result === 'Fail').length } });
       }
       try {
-        await updateApplication({ ids: [app.id], screening: { key: key as never, result, ...(note !== undefined ? { note } : {}) } });
+        await updateApplication({ data: { ids: [app.id], screening: { key: key as never, result, ...(note !== undefined ? { note } : {}) } } });
         refreshSoon(qc, 'applications');
       } catch (e) {
         if (prev) qc.setQueryData(detailKey, prev);
@@ -323,7 +328,7 @@ export function useInquiryActions() {
       qc.setQueriesData<ListInquiriesOutputType>({ queryKey: lk.inquiryLists }, old => (old ? { ...old, inquiries: old.inquiries.map(q => (ids.has(q.id) ? apply(q) : q)) } : old));
       qc.setQueriesData<InquiryDetail>({ queryKey: lk.inquiryDetails }, old => (old?.inquiry && ids.has(old.inquiry.id) ? { ...old, inquiry: apply(old.inquiry) } : old));
       try {
-        await saveInquiry({ action: 'update', ids: [...ids], patch, ...(opts.lostReason ? { lostReason: opts.lostReason as never } : {}) });
+        await saveInquiry({ data: { action: 'update', ids: [...ids], patch, ...(opts.lostReason ? { lostReason: opts.lostReason as never } : {}) } });
         refreshSoon(qc, 'inquiries', targets.length > 1 ? 400 : 1000);
         if (opts.toast !== false && (opts.toast || targets.length > 1)) toast.success(opts.toast || `Updated ${targets.length} leads`);
       } catch (e) {
@@ -350,7 +355,7 @@ export function useListingActions() {
       qc.setQueryData<ListingDetail>(key, old => (old ? { ...old, listing: { ...old.listing, ...(patch as Partial<ListingDetail['listing']>), ...(patch.photos ? { cover: patch.photos[0]?.url ?? null } : {}) } } : old));
       qc.setQueryData<ListListingsOutputType>(lk.listingList, old => (old ? { ...old, listings: old.listings.map(l => (l.id === id ? { ...l, ...(patch as Partial<Listing>), ...(patch.photos ? { cover: patch.photos[0]?.url ?? null } : {}) } : l)) } : old));
       try {
-        const res = await saveListing({ action: 'update', id, patch });
+        const res = await saveListing({ data: { action: 'update', id, patch } });
         if (opts.toast) toast.success(opts.toast);
         refreshSoon(qc, `listing:${id}`, 800);
         return res;
@@ -371,7 +376,7 @@ export function useListingActions() {
       qc.setQueryData<ListingDetail>(key, old => (old ? { ...old, listing: { ...old.listing, status, ...stamp } } : old));
       qc.setQueryData<ListListingsOutputType>(lk.listingList, old => (old ? { ...old, listings: old.listings.map(l => (l.id === listing.id ? { ...l, status, ...stamp } : l)) } : old));
       try {
-        await saveListing({ action: 'status', id: listing.id, status });
+        await saveListing({ data: { action: 'status', id: listing.id, status } });
         const verb = status === 'Published' ? (listing.status === 'Paused' ? 'Listing resumed' : 'Listing published') : status === 'Paused' ? 'Listing paused' : status === 'Leased' ? 'Marked leased' : 'Moved back to draft';
         toast.success(verb, { description: status === 'Published' ? 'It’s live on the portal’s homes page.' : status === 'Paused' ? 'It’s hidden from the portal until you resume it.' : undefined });
         afterLeasingWrite(qc);

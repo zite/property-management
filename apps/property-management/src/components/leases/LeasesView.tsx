@@ -1,9 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Building2, CalendarClock, CircleDashed, Download, FileSignature, KeyRound, MessageSquare, Pencil, Plus, Repeat, RotateCcw, Save, Trash2, Wallet } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router';
 import { toast } from 'sonner';
-import { saveView } from 'zitejs/api';
+import { saveView } from '../../functions/saveView.functions';
 import { DropdownMenuItem, DropdownMenuSeparator } from '@project/components/ui/dropdown-menu';
 import { LEASE_PHASE_COLOR, LEASE_PHASES, LEASE_TYPES, RENEWAL_STATUSES, type LeasePhase } from '@project/shared/constants';
 import { leaseRef } from '@project/shared/leases';
@@ -154,7 +154,7 @@ export function LeasesView({ surfaceKey, baseFilters = {}, defaults, savedView, 
   const saveCurrentView = async () => {
     if (!savedView) return;
     try {
-      await saveView({ action: 'update', id: savedView.id, config: { filters: cleanFilters(filters), options: options as unknown as Record<string, unknown> } });
+      await saveView({ data: { action: 'update', id: savedView.id, config: { filters: cleanFilters(filters), options: options as unknown as Record<string, unknown> } } });
       invalidate(qc, 'bootstrap');
       toast.success('View updated');
     } catch (e) {
@@ -319,7 +319,7 @@ export function LeasesView({ surfaceKey, baseFilters = {}, defaults, savedView, 
                   onSelect={async () => {
                     if (!(await app.confirm({ title: `Delete “${savedView.name}”?`, description: 'The view is removed for everyone it’s shared with. Leases aren’t affected.', confirmLabel: 'Delete view', destructive: true }))) return;
                     try {
-                      await saveView({ action: 'delete', id: savedView.id });
+                      await saveView({ data: { action: 'delete', id: savedView.id } });
                       invalidate(qc, 'bootstrap');
                       navigate('/leases');
                       toast.success('View deleted');

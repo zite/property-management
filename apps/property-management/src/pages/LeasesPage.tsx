@@ -1,5 +1,5 @@
 import { KeyRound, Plus } from 'lucide-react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from '@/lib/router';
 import type { LeaseFilters, LeaseGrouping, LeaseOrdering } from '../components/leases/data';
 import { LeasesView } from '../components/leases/LeasesView';
 import { PageHeader, useDocumentTitle } from '../components/shell/PageHeader';

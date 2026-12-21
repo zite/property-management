@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { CheckCircle2, Send } from 'lucide-react';
 import { useId, useState } from 'react';
-import { notifyOfficePaid } from 'zitejs/api';
+import { notifyOfficePaid } from '../../functions/notifyOfficePaid.functions';
 import { errorMessage } from '../../lib/errors';
 import { formatMoney, longDate } from '../../lib/format';
 import { useRefreshResident } from '../../lib/residentQueries';
@@ -40,7 +40,7 @@ export function ReportPayment({ leaseId, currency, suggested, onCancel }: { leas
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const send = useMutation({
-    mutationFn: () => notifyOfficePaid({ leaseId, amount: Number(amount.replace(/[^\d.]/g, '')), method, date, reference: reference.trim(), note: note.trim() }),
+    mutationFn: () => notifyOfficePaid({ data: { leaseId, amount: Number(amount.replace(/[^\d.]/g, '')), method, date, reference: reference.trim(), note: note.trim() } }),
     onSuccess: () => void refresh(),
   });
 

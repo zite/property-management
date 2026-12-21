@@ -113,7 +113,7 @@ export function bedsBaths(beds: number, baths: number, sqft?: number | null) {
 
 /** A link to this app's own route, for copying. */
 export function appUrl(hashPath: string) {
-  return `${window.location.origin}${window.location.pathname}#${hashPath.startsWith('/') ? hashPath : `/${hashPath}`}`;
+  return `${window.location.origin}${hashPath.startsWith('/') ? hashPath : `/${hashPath}`}`;
 }
 
 export function slugify(s: string) {

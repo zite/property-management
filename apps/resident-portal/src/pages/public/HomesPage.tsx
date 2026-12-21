@@ -1,6 +1,6 @@
 import { ArrowRight, Home, KeyRound, Mail, Phone, SearchX } from 'lucide-react';
 import { useMemo } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from '@/lib/router';
 import { areasFor } from '../../components/Layout';
 import { HomesFilters } from '../../components/homes/HomesFilters';
 import { ListingCard, ListingCardSkeleton } from '../../components/homes/ListingCard';

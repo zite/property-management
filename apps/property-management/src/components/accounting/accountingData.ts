@@ -1,10 +1,16 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import {
-  getAccountRegister, getBanking, getChartBalances, getOwnerFunds, getReceivables, getReconciliation, getTransaction, listBillPayments, listBills, listPayments, listTransactions, runManagementFees,
-  type GetAccountRegisterInputType, type GetAccountRegisterOutputType, type GetBankingOutputType, type GetChartBalancesOutputType, type GetOwnerFundsOutputType, type GetReceivablesOutputType,
-  type GetReconciliationOutputType, type GetTransactionOutputType, type ListBillPaymentsInputType, type ListBillPaymentsOutputType, type ListBillsInputType, type ListBillsOutputType,
-  type ListPaymentsInputType, type ListPaymentsOutputType, type ListTransactionsInputType, type ListTransactionsOutputType, type RunManagementFeesOutputType,
-} from 'zitejs/api';
+import { getAccountRegister, type GetAccountRegisterInputType, type GetAccountRegisterOutputType } from '../../functions/getAccountRegister.functions';
+import { getBanking, type GetBankingOutputType } from '../../functions/getBanking.functions';
+import { getChartBalances, type GetChartBalancesOutputType } from '../../functions/getChartBalances.functions';
+import { getOwnerFunds, type GetOwnerFundsOutputType } from '../../functions/getOwnerFunds.functions';
+import { getReceivables, type GetReceivablesOutputType } from '../../functions/getReceivables.functions';
+import { getReconciliation, type GetReconciliationOutputType } from '../../functions/getReconciliation.functions';
+import { getTransaction, type GetTransactionOutputType } from '../../functions/getTransaction.functions';
+import { listBillPayments, type ListBillPaymentsInputType, type ListBillPaymentsOutputType } from '../../functions/listBillPayments.functions';
+import { listBills, type ListBillsInputType, type ListBillsOutputType } from '../../functions/listBills.functions';
+import { listPayments, type ListPaymentsInputType, type ListPaymentsOutputType } from '../../functions/listPayments.functions';
+import { listTransactions, type ListTransactionsInputType, type ListTransactionsOutputType } from '../../functions/listTransactions.functions';
+import { runManagementFees, type RunManagementFeesOutputType } from '../../functions/runManagementFees.functions';
 import { qk, retryUnlessNotFound } from '../../lib/queries';
 
 /**
@@ -43,18 +49,18 @@ export const ak = {
   chart: [...qk.accounting, 'chart'] as const,
 };
 
-export const useReceivables = () => useQuery({ queryKey: ak.receivables, queryFn: () => getReceivables({}), staleTime: 20_000 });
-export const usePayments = (f: ListPaymentsInputType, enabled = true) => useQuery({ queryKey: ak.payments(f), queryFn: () => listPayments(f), placeholderData: keepPreviousData, staleTime: 20_000, enabled });
-export const useBills = (f: ListBillsInputType, enabled = true) => useQuery({ queryKey: ak.bills(f), queryFn: () => listBills(f), placeholderData: keepPreviousData, staleTime: 20_000, enabled });
-export const useBillPayments = (f: ListBillPaymentsInputType, enabled = true) => useQuery({ queryKey: ak.billPayments(f), queryFn: () => listBillPayments(f), placeholderData: keepPreviousData, staleTime: 20_000, enabled });
-export const useBanking = () => useQuery({ queryKey: ak.banking, queryFn: () => getBanking({}), staleTime: 20_000 });
-export const useRegister = (f: GetAccountRegisterInputType) => useQuery({ queryKey: ak.register(f), queryFn: () => getAccountRegister(f), placeholderData: keepPreviousData, retry: retryUnlessNotFound, staleTime: 15_000 });
-export const useReconciliation = (accountId: string, enabled = true) => useQuery({ queryKey: ak.reconciliation(accountId), queryFn: () => getReconciliation({ accountId }), retry: retryUnlessNotFound, staleTime: 10_000, enabled });
-export const useOwnerFunds = (enabled = true) => useQuery({ queryKey: ak.owners, queryFn: () => getOwnerFunds({}), staleTime: 20_000, enabled });
-export const useFeePreview = (period: string, enabled = true) => useQuery({ queryKey: ak.fees(period), queryFn: () => runManagementFees({ action: 'preview', period }), placeholderData: keepPreviousData, staleTime: 10_000, enabled });
-export const useTransactions = (f: ListTransactionsInputType) => useQuery({ queryKey: ak.transactions(f), queryFn: () => listTransactions(f), placeholderData: keepPreviousData, staleTime: 15_000 });
-export const useTransaction = (id: string | null) => useQuery({ queryKey: ak.transaction(id ?? ''), queryFn: () => getTransaction({ id: id! }), enabled: Boolean(id), retry: retryUnlessNotFound, staleTime: 10_000 });
-export const useChart = () => useQuery({ queryKey: ak.chart, queryFn: () => getChartBalances({}), staleTime: 20_000 });
+export const useReceivables = () => useQuery({ queryKey: ak.receivables, queryFn: () => getReceivables({ data: {} }), staleTime: 20_000 });
+export const usePayments = (f: ListPaymentsInputType, enabled = true) => useQuery({ queryKey: ak.payments(f), queryFn: () => listPayments({ data: f ?? {} }), placeholderData: keepPreviousData, staleTime: 20_000, enabled });
+export const useBills = (f: ListBillsInputType, enabled = true) => useQuery({ queryKey: ak.bills(f), queryFn: () => listBills({ data: f ?? {} }), placeholderData: keepPreviousData, staleTime: 20_000, enabled });
+export const useBillPayments = (f: ListBillPaymentsInputType, enabled = true) => useQuery({ queryKey: ak.billPayments(f), queryFn: () => listBillPayments({ data: f ?? {} }), placeholderData: keepPreviousData, staleTime: 20_000, enabled });
+export const useBanking = () => useQuery({ queryKey: ak.banking, queryFn: () => getBanking({ data: {} }), staleTime: 20_000 });
+export const useRegister = (f: GetAccountRegisterInputType) => useQuery({ queryKey: ak.register(f), queryFn: () => getAccountRegister({ data: f ?? {} }), placeholderData: keepPreviousData, retry: retryUnlessNotFound, staleTime: 15_000 });
+export const useReconciliation = (accountId: string, enabled = true) => useQuery({ queryKey: ak.reconciliation(accountId), queryFn: () => getReconciliation({ data: { accountId } }), retry: retryUnlessNotFound, staleTime: 10_000, enabled });
+export const useOwnerFunds = (enabled = true) => useQuery({ queryKey: ak.owners, queryFn: () => getOwnerFunds({ data: {} }), staleTime: 20_000, enabled });
+export const useFeePreview = (period: string, enabled = true) => useQuery({ queryKey: ak.fees(period), queryFn: () => runManagementFees({ data: { action: 'preview', period } }), placeholderData: keepPreviousData, staleTime: 10_000, enabled });
+export const useTransactions = (f: ListTransactionsInputType) => useQuery({ queryKey: ak.transactions(f), queryFn: () => listTransactions({ data: f ?? {} }), placeholderData: keepPreviousData, staleTime: 15_000 });
+export const useTransaction = (id: string | null) => useQuery({ queryKey: ak.transaction(id ?? ''), queryFn: () => getTransaction({ data: { id: id! } }), enabled: Boolean(id), retry: retryUnlessNotFound, staleTime: 10_000 });
+export const useChart = () => useQuery({ queryKey: ak.chart, queryFn: () => getChartBalances({ data: {} }), staleTime: 20_000 });
 
 /** How each transaction kind reads in a list. */
 export const TXN_LABEL: Record<string, string> = {

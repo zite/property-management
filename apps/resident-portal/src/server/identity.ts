@@ -1,5 +1,5 @@
-import type { z } from 'zod';
-import { ZiteError } from 'zitejs/backend';
+import type { z } from 'zod/v3';
+import { ZiteError } from 'zitejs/start';
 import { zite } from 'zitejs/db';
 import { isDemo } from '@project/shared/server/demoPreview';
 import { day, num, ref, str } from '@project/shared/server/sql';

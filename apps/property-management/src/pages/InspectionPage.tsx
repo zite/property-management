@@ -1,9 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, Ban, Check, CheckCircle2, ClipboardCheck, FileDown, Link2, Loader2, MoreHorizontal, PanelRight, RotateCcw, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from '@/lib/router';
 import { toast } from 'sonner';
-import { saveInspection } from 'zitejs/api';
+import { saveInspection } from '../functions/saveInspection.functions';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@project/components/ui/dropdown-menu';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@project/components/ui/sheet';
 import { DetailLayout } from '../components/detail/DetailLayout';
@@ -53,7 +53,7 @@ export function InspectionPage() {
     try {
       await autosave.settle();
       if (autosave.errorCount) throw new Error('Some changes didn’t save. Retry them before completing the inspection.');
-      const res = await saveInspection({ action: 'complete', id, ...input });
+      const res = await saveInspection({ data: { action: 'complete', id, ...input } });
       await qc.invalidateQueries({ queryKey: mk.inspection(id) });
       invalidate(qc, 'inspections', 'messages', 'units', 'leases');
       const notified = 'notified' in res ? Number(res.notified ?? 0) : 0;
@@ -76,7 +76,7 @@ export function InspectionPage() {
     });
     if (!ok) return;
     try {
-      await saveInspection({ action: 'reopen', id });
+      await saveInspection({ data: { action: 'reopen', id } });
       await qc.invalidateQueries({ queryKey: mk.inspection(id) });
       invalidate(qc, 'inspections');
       toast.success('Inspection reopened');
@@ -90,7 +90,7 @@ export function InspectionPage() {
     if (!(await app.confirm({ title: 'Cancel this inspection?', description: 'It comes off the schedule and out of the inspector’s list. Anything already rated is kept, and you can reopen it later.', confirmLabel: 'Cancel inspection', destructive: true }))) return;
     try {
       await autosave.settle();
-      await saveInspection({ action: 'update', id, patch: { status: 'Canceled' } });
+      await saveInspection({ data: { action: 'update', id, patch: { status: 'Canceled' } } });
       await qc.invalidateQueries({ queryKey: mk.inspection(id) });
       invalidate(qc, 'inspections');
       toast.success('Inspection canceled');
@@ -103,7 +103,7 @@ export function InspectionPage() {
     if (!i) return;
     if (!(await app.confirm({ title: 'Delete this inspection?', description: 'It hasn’t been started, so nothing is lost but the appointment. This can’t be undone.', confirmLabel: 'Delete inspection', destructive: true }))) return;
     try {
-      await saveInspection({ action: 'delete', id });
+      await saveInspection({ data: { action: 'delete', id } });
       qc.removeQueries({ queryKey: mk.inspection(id) });
       invalidate(qc, 'inspections');
       navigate('/inspections');

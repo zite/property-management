@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { FileUp, Paperclip, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { saveVendor } from 'zitejs/api';
+import { saveVendor } from '../../functions/saveVendor.functions';
 import { uploadFile } from 'zitejs/upload';
 import { errorMessage } from '../../lib/errors';
 import { shortDate } from '../../lib/format';
@@ -45,7 +45,7 @@ export function CertificateDialog({ open, onOpenChange, vendor }: { open: boolea
     try {
       const { fileUrl } = await uploadFile({ data: file!, filename: file!.name });
       if (!fileUrl) throw new Error('The upload didn’t finish. Try again.');
-      await saveVendor({ action: 'certificate', id: vendor.id, expiresOn: expiresOn!, file: { url: fileUrl, name: file!.name, size: file!.size, type: file!.type || null } });
+      await saveVendor({ data: { action: 'certificate', id: vendor.id, expiresOn: expiresOn!, file: { url: fileUrl, name: file!.name, size: file!.size, type: file!.type || null } } });
       invalidate(qc, 'vendors', 'documents', 'bootstrap');
       toast.success('Certificate filed', { description: `${vendor.name}’s insurance now expires ${shortDate(expiresOn)}.` });
       onOpenChange(false);

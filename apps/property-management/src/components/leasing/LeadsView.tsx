@@ -1,6 +1,6 @@
 import { Building2, CalendarClock, CalendarRange, CircleDashed, Download, FileText, Inbox, Plus, Radio, UserRound } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from '@/lib/router';
 import { DropdownMenuItem } from '@project/components/ui/dropdown-menu';
 import { INQUIRY_SOURCES, INQUIRY_STATUSES } from '@project/shared/constants';
 import { useAppActions } from '../../lib/app-actions';

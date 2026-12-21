@@ -1,6 +1,6 @@
 import { ArrowRight, CalendarClock, LogIn, LogOut, TriangleAlert, Wrench } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router';
 import { cn } from '@project/components/lib/utils';
 import { OPEN_WORK_ORDER_STATUSES } from '@project/shared/constants';
 import { workOrderRef } from '@project/shared/leases';

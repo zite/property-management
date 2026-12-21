@@ -1,6 +1,6 @@
 import { Ban, Banknote, FileText, Link2, Lock, Receipt, Wrench } from 'lucide-react';
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router';
 import { cn } from '@project/components/lib/utils';
 import { workOrderRef } from '@project/shared/leases';
 import { fromCents, toCents } from '@project/shared/money';

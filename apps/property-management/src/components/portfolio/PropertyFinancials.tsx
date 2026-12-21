@@ -1,6 +1,6 @@
 import { ArrowUpRight, BarChart3, Download } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router';
 import { cn } from '@project/components/lib/utils';
 import { sumMoney } from '@project/shared/money';
 import { downloadCsv } from '../../lib/csv';

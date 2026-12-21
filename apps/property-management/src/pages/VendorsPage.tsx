@@ -1,5 +1,5 @@
 import { Hammer, Plus } from 'lucide-react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from '@/lib/router';
 import { inScope, VendorsView, type VendorScope } from '../components/maintenance/VendorsView';
 import { useVendors } from '../components/maintenance/data';
 import { PageHeader, useDocumentTitle } from '../components/shell/PageHeader';

@@ -1,6 +1,6 @@
 import { ChevronDown, ChevronUp, Link2, Wrench } from 'lucide-react';
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from '@/lib/router';
 import { workOrderRef } from '@project/shared/leases';
 import { DetailLayout } from '../components/detail/DetailLayout';
 import { EmptyState, IconButton, SkeletonRows, Tip } from '../components/primitives/bits';

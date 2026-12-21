@@ -1,6 +1,6 @@
 import { Banknote, FileText, Receipt } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router';
 import { cn } from '@project/components/lib/utils';
 import { AreaSkeleton, LoadError, PageHeader, Panel, Segmented, StatTile, money } from '../../components/owner/kit';
 import { useVendorBills, type VendorBills } from '../../components/vendor/data';

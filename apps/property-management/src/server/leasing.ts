@@ -1,4 +1,4 @@
-import { ZiteError } from 'zitejs/backend';
+import { ZiteError } from 'zitejs/start';
 import { zite } from 'zitejs/db';
 import { APPLICATION_STATUSES, type ApplicationStatus } from '@project/shared/constants';
 import { applicationRef } from '@project/shared/leases';

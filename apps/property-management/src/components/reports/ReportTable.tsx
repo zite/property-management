@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router';
 import { cn } from '@project/components/lib/utils';
 import { fullDate } from '../../lib/format';
 import { DataTable, type Column } from '../list/DataTable';

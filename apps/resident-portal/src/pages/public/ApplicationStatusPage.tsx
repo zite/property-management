@@ -1,9 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, CheckCircle2, ChevronDown, CircleSlash, ClipboardList, FileSignature, Home, Hourglass, Inbox, PartyPopper, PenLine, SearchX, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from '@/lib/router';
 import { toast } from 'sonner';
-import { withdrawApplication } from 'zitejs/api';
+import { withdrawApplication } from '../../functions/withdrawApplication.functions';
 import { cn } from '@project/components/lib/utils';
 import { MessageThread } from '../../components/apply/MessageThread';
 import { ApplicationSummary } from '../../components/apply/ReviewStep';
@@ -81,7 +81,7 @@ function Status({ data }: { data: ApplicationDetail }) {
   const avail = availability(listing.availableOn);
 
   const withdraw = useMutation({
-    mutationFn: (reason: string) => withdrawApplication({ id: a.id, reason }),
+    mutationFn: (reason: string) => withdrawApplication({ data: { id: a.id, reason } }),
     onSuccess: res => {
       setConfirming(false);
       void qc.invalidateQueries({ queryKey: applicationKeys.all });

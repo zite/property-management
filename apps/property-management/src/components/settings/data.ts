@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import {
-  clearDemoData, getOrgSettings, listEmailTemplates, listTeamMembers,
-  type GetOrgSettingsOutputType, type ListEmailTemplatesOutputType, type ListTeamMembersOutputType,
-} from 'zitejs/api';
+import { clearDemoData } from '../../functions/clearDemoData.functions';
+import { getOrgSettings, type GetOrgSettingsOutputType } from '../../functions/getOrgSettings.functions';
+import { listEmailTemplates, type ListEmailTemplatesOutputType } from '../../functions/listEmailTemplates.functions';
+import { listTeamMembers, type ListTeamMembersOutputType } from '../../functions/listTeamMembers.functions';
 import type { Capability } from '@project/shared/roles';
 import { qk } from '../../lib/queries';
 
@@ -25,19 +25,19 @@ export const sk = {
 };
 
 export function useOrgSettings(enabled = true) {
-  return useQuery({ queryKey: sk.org, queryFn: () => getOrgSettings({}), staleTime: 30_000, enabled });
+  return useQuery({ queryKey: sk.org, queryFn: () => getOrgSettings({ data: {} }), staleTime: 30_000, enabled });
 }
 
 export function useTeam(enabled = true) {
-  return useQuery({ queryKey: sk.team, queryFn: () => listTeamMembers({}), staleTime: 15_000, enabled });
+  return useQuery({ queryKey: sk.team, queryFn: () => listTeamMembers({ data: {} }), staleTime: 15_000, enabled });
 }
 
 export function useEmailTemplates(enabled = true) {
-  return useQuery({ queryKey: sk.templates, queryFn: () => listEmailTemplates({}), staleTime: 30_000, enabled });
+  return useQuery({ queryKey: sk.templates, queryFn: () => listEmailTemplates({ data: {} }), staleTime: 30_000, enabled });
 }
 
 export function useDemoCounts(enabled = true) {
-  return useQuery({ queryKey: sk.demo, queryFn: () => clearDemoData({ dryRun: true }), staleTime: 10_000, enabled });
+  return useQuery({ queryKey: sk.demo, queryFn: () => clearDemoData({ data: { dryRun: true } }), staleTime: 10_000, enabled });
 }
 
 export type SectionKey =

@@ -188,7 +188,7 @@ export const rememberStaffAppUrl = (s: OrgSettings) => remember(s, 'staffAppUrl'
 
 function link(base: string | null, hashPath: string) {
   if (!base) return '';
-  return hashPath ? `${base}/#${hashPath.startsWith('/') ? hashPath : `/${hashPath}`}` : base;
+  return hashPath ? `${base}${hashPath.startsWith('/') ? hashPath : `/${hashPath}`}` : base;
 }
 
 export const staffLink = (s: Pick<OrgSettings, 'staffAppUrl'>, hashPath = '') => link(s.staffAppUrl, hashPath);

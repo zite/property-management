@@ -3,7 +3,7 @@ import {
   Building2, ClipboardList, CreditCard, FileText, Home, KeyRound, LayoutDashboard, LogOut, Mail, Menu, MessageSquare, Phone, Receipt, Search, ShieldCheck, UserRound, Wrench, type LucideIcon,
 } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Link, NavLink, useLocation } from '@/lib/router';
 import { cn } from '@project/components/lib/utils';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@project/components/ui/dropdown-menu';
 import { Sheet, SheetContent, SheetTitle } from '@project/components/ui/sheet';

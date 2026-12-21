@@ -1,6 +1,6 @@
 import { Link2, Maximize2, X } from 'lucide-react';
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@project/components/ui/sheet';
 import { workOrderRef } from '@project/shared/leases';
 import { copyText } from '../../lib/clipboard';

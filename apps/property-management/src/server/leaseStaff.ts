@@ -1,4 +1,4 @@
-import { ZiteError } from 'zitejs/backend';
+import { ZiteError } from 'zitejs/start';
 import { zite } from 'zitejs/db';
 import { Pdf } from 'zitejs/pdf';
 import type { LeasePhase } from '@project/shared/constants';

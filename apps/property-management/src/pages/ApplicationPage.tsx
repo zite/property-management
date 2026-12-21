@@ -1,6 +1,6 @@
 import { Ban, ChevronDown, ChevronUp, CircleCheck, FileSignature, KeyRound, Link2, MoreHorizontal, RotateCcw, Undo2, UserPlus } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from '@/lib/router';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@project/components/ui/dropdown-menu';
 import { applicationRef, leaseRef } from '@project/shared/leases';
 import { DetailLayout } from '../components/detail/DetailLayout';

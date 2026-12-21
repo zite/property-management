@@ -285,4 +285,4 @@ export async function liveLeaseCounts(column: 'propertyId' | 'unitId', ids: stri
   return new Map(rows.map(r => [String(r.k), { active: num(r.active), pending: num(r.pending) }]));
 }
 
-export const PROPERTY_CODE_RE = /^[A-Z0-9][A-Z0-9-]{0,9}$/;
+export { PROPERTY_CODE_RE } from '../lib/patterns';

@@ -2,7 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 import { CheckCircle2, Download, Undo2 } from 'lucide-react';
 import { useRef } from 'react';
 import { toast } from 'sonner';
-import { getPaymentReceipt } from 'zitejs/api';
+import { getPaymentReceipt } from '../../functions/getPaymentReceipt.functions';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@project/components/ui/dialog';
 import { errorMessage } from '../../lib/errors';
 import { formatMoney, longDate } from '../../lib/format';
@@ -17,7 +17,7 @@ export function ReceiptDialog({ leaseId, transactionId, onOpenChange }: { leaseI
   // The tab opens on the click itself, so a popup blocker doesn't eat it while the PDF renders.
   const pdfWindow = useRef<Window | null>(null);
   const pdf = useMutation({
-    mutationFn: () => getPaymentReceipt({ leaseId, transactionId: transactionId!, pdf: true }),
+    mutationFn: () => getPaymentReceipt({ data: { leaseId, transactionId: transactionId!, pdf: true } }),
     onSuccess: res => {
       const win = pdfWindow.current;
       pdfWindow.current = null;

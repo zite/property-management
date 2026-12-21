@@ -1,6 +1,6 @@
 import { ChevronDown, ChevronUp, HandCoins, Link2, MessageSquare, MoreHorizontal, Pencil, Users, Wrench } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from '@/lib/router';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@project/components/ui/dropdown-menu';
 import type { LeasePhase } from '@project/shared/constants';
 import { LeaseLedger } from '../components/accounting/LeaseLedger';

@@ -1,9 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, BarChart3, CheckCircle2, ChevronLeft, ChevronRight, Download, FileDown, Link2, Loader2, Printer } from 'lucide-react';
 import { useEffect, useMemo, type ReactNode } from 'react';
-import { useLocation, useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from '@/lib/router';
 import { toast } from 'sonner';
-import { reportPdf } from 'zitejs/api';
+import { reportPdf } from '../../functions/reportPdf.functions';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@project/components/ui/dropdown-menu';
 import { cn } from '@project/components/lib/utils';
 import { copyText } from '../../lib/clipboard';
@@ -99,7 +99,7 @@ export function ReportView({ def }: { def: ReportDef }) {
   const clearFilters = state.propertyIds.length ? () => update({ properties: null, page: null }) : undefined;
 
   const pdf = useMutation({
-    mutationFn: () => reportPdf({ report: def.key, params: input }),
+    mutationFn: () => reportPdf({ data: { report: def.key, params: input } }),
     onSuccess: res => {
       if (res.documentId) invalidate(qc, 'documents', 'owners');
       // A "noopener" feature string makes window.open return null, so detach the opener by hand to know whether a popup blocker stopped it.

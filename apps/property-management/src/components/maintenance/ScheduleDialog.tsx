@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Building2, Tag, Wrench } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { saveSchedule } from 'zitejs/api';
+import { saveSchedule } from '../../functions/saveSchedule.functions';
 import { SCHEDULE_FREQUENCIES, WORK_ORDER_CATEGORIES, type Role } from '@project/shared/constants';
 import { can } from '@project/shared/roles';
 import { errorMessage } from '../../lib/errors';
@@ -86,7 +86,7 @@ export function ScheduleDialog({ open, onOpenChange, schedule, onSaved }: { open
     };
     setPending(true);
     try {
-      const res = schedule ? await saveSchedule({ action: 'update', id: schedule.id, patch: fields }) : await saveSchedule({ action: 'create', schedule: fields });
+      const res = schedule ? await saveSchedule({ data: { action: 'update', id: schedule.id, patch: fields } }) : await saveSchedule({ data: { action: 'create', schedule: fields } });
       invalidate(qc, 'schedules');
       toast.success(schedule ? 'Schedule updated' : `“${fields.title}” scheduled`, { description: `${draft.frequency} · next due ${fullDate(draft.nextDueOn)}` });
       onSaved?.(res.id);

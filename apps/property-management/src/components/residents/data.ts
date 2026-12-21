@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { getResident, listResidents, type GetResidentOutputType, type ListResidentsInputType, type ListResidentsOutputType } from 'zitejs/api';
+import { getResident, type GetResidentOutputType } from '../../functions/getResident.functions';
+import { listResidents, type ListResidentsInputType, type ListResidentsOutputType } from '../../functions/listResidents.functions';
 import { qk, retryUnlessNotFound } from '../../lib/queries';
 import type { Workspace } from '../../lib/workspace';
 
@@ -18,11 +19,11 @@ export const rk = {
 };
 
 export function useResidents(filters: ResidentFilters) {
-  return useQuery({ queryKey: rk.list(filters), queryFn: () => listResidents({ filters }), placeholderData: keepPreviousData, staleTime: 20_000 });
+  return useQuery({ queryKey: rk.list(filters), queryFn: () => listResidents({ data: { filters } }), placeholderData: keepPreviousData, staleTime: 20_000 });
 }
 
 export function useResident(id: string | null | undefined) {
-  return useQuery({ queryKey: rk.detail(id ?? ''), queryFn: () => getResident({ id: id! }), enabled: Boolean(id), retry: retryUnlessNotFound, staleTime: 10_000 });
+  return useQuery({ queryKey: rk.detail(id ?? ''), queryFn: () => getResident({ data: { id: id! } }), enabled: Boolean(id), retry: retryUnlessNotFound, staleTime: 10_000 });
 }
 
 export type ResidentGrouping = 'property' | 'phase' | 'none';

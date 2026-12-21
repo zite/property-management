@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router';
 import { COLORS } from '@project/shared/constants';
 import { daysInMonth, periodLabel } from '@project/shared/dates';
 import { useWorkspace } from '../../lib/workspace';

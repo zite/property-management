@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { saveInspection } from 'zitejs/api';
+import { saveInspection } from '../../functions/saveInspection.functions';
 import { areaStats, type InspectionItem } from '@project/shared/inspections';
 import { errorMessage } from '../../lib/errors';
 import { mk, type InspectionDetail } from './data';
@@ -60,7 +60,7 @@ export function useInspectionAutosave(inspectionId: string) {
       setState(key, 'saving');
       queue.current = queue.current.then(async () => {
         try {
-          await saveInspection({ action: 'item', id: inspectionId, areaId: entry.areaId, itemId: entry.itemId, patch: entry.patch });
+          await saveInspection({ data: { action: 'item', id: inspectionId, areaId: entry.areaId, itemId: entry.itemId, patch: entry.patch } });
           failed.current.delete(key);
           setState(key, pending.current.has(key) ? 'saving' : 'saved');
           window.setTimeout(() => setStates(prev => (prev[key] === 'saved' ? (({ [key]: _, ...rest }) => rest)(prev) : prev)), 1600);

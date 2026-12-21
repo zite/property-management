@@ -1,4 +1,4 @@
-import { Navigate, useParams } from 'react-router-dom';
+import { Navigate, useParams } from '@/lib/router';
 import { AccountRegisterPage } from '../components/accounting/AccountRegister';
 import { BankingView } from '../components/accounting/BankingView';
 import { BillPage } from '../components/accounting/BillPage';

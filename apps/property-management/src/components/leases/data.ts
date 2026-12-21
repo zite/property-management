@@ -1,10 +1,9 @@
 import { keepPreviousData, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useCallback, useState } from 'react';
 import { toast } from 'sonner';
-import {
-  getLease, leaseLifecycle, listLeases,
-  type GetLeaseOutputType, type LeaseLifecycleInputType, type LeaseLifecycleOutputType, type ListLeasesInputType, type ListLeasesOutputType,
-} from 'zitejs/api';
+import { getLease, type GetLeaseOutputType } from '../../functions/getLease.functions';
+import { leaseLifecycle, type LeaseLifecycleInputType, type LeaseLifecycleOutputType } from '../../functions/leaseLifecycle.functions';
+import { listLeases, type ListLeasesInputType, type ListLeasesOutputType } from '../../functions/listLeases.functions';
 import { RENEWAL_STATUSES, type LeasePhase } from '@project/shared/constants';
 import { errorMessage } from '../../lib/errors';
 import { invalidate, invalidateMoney, qk, retryUnlessNotFound } from '../../lib/queries';
@@ -32,11 +31,11 @@ export const lk = {
 };
 
 export function useLeases(filters: LeaseFilters, opts: { enabled?: boolean } = {}) {
-  return useQuery({ queryKey: lk.list(filters), queryFn: () => listLeases({ filters }), placeholderData: keepPreviousData, staleTime: 20_000, enabled: opts.enabled ?? true });
+  return useQuery({ queryKey: lk.list(filters), queryFn: () => listLeases({ data: { filters } }), placeholderData: keepPreviousData, staleTime: 20_000, enabled: opts.enabled ?? true });
 }
 
 export function useLease(id: string | null | undefined) {
-  return useQuery({ queryKey: lk.detail(id ?? ''), queryFn: () => getLease({ id: id! }), enabled: Boolean(id), retry: retryUnlessNotFound, staleTime: 10_000 });
+  return useQuery({ queryKey: lk.detail(id ?? ''), queryFn: () => getLease({ data: { id: id! } }), enabled: Boolean(id), retry: retryUnlessNotFound, staleTime: 10_000 });
 }
 
 /** Everything a lease event can change: the lease, residents, occupancy in bootstrap, money, units, applications, inbox. */
@@ -64,7 +63,7 @@ export function useLeaseLifecycle() {
     async (input: LeaseLifecycleInputType, opts: { what?: string; money?: boolean; quiet?: boolean; errorFallback?: string } = {}): Promise<LeaseLifecycleOutputType | null> => {
       setPending(input.action);
       try {
-        const res = await leaseLifecycle(input);
+        const res = await leaseLifecycle({ data: input ?? {} });
         afterLeaseChange(qc, { money: opts.money });
         if (!opts.quiet) {
           const description = [tallyText(res.tally, opts.what), res.skipped?.length ? `Skipped: ${res.skipped.join('; ')}.` : ''].filter(Boolean).join(' ');

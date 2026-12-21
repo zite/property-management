@@ -1,5 +1,5 @@
-import type { z } from 'zod';
-import { ZiteError } from 'zitejs/backend';
+import type { z } from 'zod/v3';
+import { ZiteError } from 'zitejs/start';
 
 /**
  * Zite does not enforce an endpoint's `inputSchema` before `execute` runs, so

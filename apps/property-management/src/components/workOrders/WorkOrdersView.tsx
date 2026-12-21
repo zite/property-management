@@ -3,9 +3,9 @@ import {
   Building2, CalendarClock, CircleDashed, Download, Flag, Pencil, Plus, RotateCcw, Save, ShieldQuestion, Signal, Tag, Trash2, UserRound, Wrench,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router';
 import { toast } from 'sonner';
-import { saveView } from 'zitejs/api';
+import { saveView } from '../../functions/saveView.functions';
 import { DropdownMenuItem, DropdownMenuSeparator } from '@project/components/ui/dropdown-menu';
 import { OWNER_APPROVALS, WORK_ORDER_CATEGORIES, WORK_ORDER_PRIORITIES, WORK_ORDER_SOURCES, WORK_ORDER_STATUSES } from '@project/shared/constants';
 import { workOrderRef } from '@project/shared/leases';
@@ -207,7 +207,7 @@ export function WorkOrdersView({ surfaceKey, baseFilters = {}, defaults, default
   const saveCurrentView = async () => {
     if (!savedView) return;
     try {
-      await saveView({ action: 'update', id: savedView.id, config: { filters: cleanFilters(filters), options: options as unknown as Record<string, unknown> } });
+      await saveView({ data: { action: 'update', id: savedView.id, config: { filters: cleanFilters(filters), options: options as unknown as Record<string, unknown> } } });
       // The saved config becomes the new baseline when bootstrap refetches, so the view reads as clean.
       invalidate(qc, 'bootstrap');
       toast.success('View updated');
@@ -423,7 +423,7 @@ export function WorkOrdersView({ surfaceKey, baseFilters = {}, defaults, default
                   onSelect={async () => {
                     if (!(await app.confirm({ title: `Delete “${savedView.name}”?`, description: 'The view is removed for everyone it’s shared with. Work orders aren’t affected.', confirmLabel: 'Delete view', destructive: true }))) return;
                     try {
-                      await saveView({ action: 'delete', id: savedView.id });
+                      await saveView({ data: { action: 'delete', id: savedView.id } });
                       invalidate(qc, 'bootstrap');
                       navigate('/work-orders');
                       toast.success('View deleted');

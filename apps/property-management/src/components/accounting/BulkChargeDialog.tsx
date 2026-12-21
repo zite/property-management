@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Building2, Receipt, Search } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { postBulkCharges } from 'zitejs/api';
+import { postBulkCharges } from '../../functions/postBulkCharges.functions';
 import { cn } from '@project/components/lib/utils';
 import { splitEvenly, toCents, fromCents } from '@project/shared/money';
 import { errorMessage } from '../../lib/errors';
@@ -96,7 +96,7 @@ export function BulkChargeDialog({ leaseIds, onOpenChange }: { leaseIds: string[
     if (Object.keys(next).length) return;
     setPending(true);
     try {
-      const res = await postBulkCharges({ accountId: accountId!, description: description.trim(), date, dueDate: dueDate ?? date, items: selected.map(id => ({ leaseId: id, amount: amounts[id]! })) });
+      const res = await postBulkCharges({ data: { accountId: accountId!, description: description.trim(), date, dueDate: dueDate ?? date, items: selected.map(id => ({ leaseId: id, amount: amounts[id]! })) } });
       afterPosting(qc);
       if (res.failed.length) {
         toast.error(`${plural(res.failed.length, 'charge')} didn’t post`, { description: `${res.failed.slice(0, 2).map(f => `${f.name}: ${f.message}`).join(' ')}${res.posted ? ` The other ${plural(res.posted, 'charge')} posted.` : ''}` });

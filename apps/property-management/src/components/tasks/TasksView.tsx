@@ -1,9 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Building2, CalendarDays, CircleCheck, CircleDashed, Download, Flag, ListChecks, Pencil, Plus, RotateCcw, Save, Signal, Tag, Trash2, UserRound, Zap } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from '@/lib/router';
 import { toast } from 'sonner';
-import { saveView } from 'zitejs/api';
+import { saveView } from '../../functions/saveView.functions';
 import { DropdownMenuItem, DropdownMenuSeparator } from '@project/components/ui/dropdown-menu';
 import { TASK_CATEGORIES, TASK_PRIORITIES, TASK_STATUSES } from '@project/shared/constants';
 import { useAppActions, type CreateDefaults } from '../../lib/app-actions';
@@ -214,7 +214,7 @@ export function TasksView({ surfaceKey, scope: scopeProp, baseFilters = {}, defa
   const saveCurrentView = async () => {
     if (!savedView) return;
     try {
-      await saveView({ action: 'update', id: savedView.id, config: { filters: cleanFilters({ ...filters, scope }), options: options as unknown as Record<string, unknown> } });
+      await saveView({ data: { action: 'update', id: savedView.id, config: { filters: cleanFilters({ ...filters, scope }), options: options as unknown as Record<string, unknown> } } });
       invalidate(qc, 'bootstrap');
       toast.success('View updated');
     } catch (e) {
@@ -360,7 +360,7 @@ export function TasksView({ surfaceKey, scope: scopeProp, baseFilters = {}, defa
                   onSelect={async () => {
                     if (!(await app.confirm({ title: `Delete “${savedView.name}”?`, description: 'The view is removed for everyone it’s shared with. Tasks aren’t affected.', confirmLabel: 'Delete view', destructive: true }))) return;
                     try {
-                      await saveView({ action: 'delete', id: savedView.id });
+                      await saveView({ data: { action: 'delete', id: savedView.id } });
                       invalidate(qc, 'bootstrap');
                       navigate('/tasks');
                       toast.success('View deleted');

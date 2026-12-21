@@ -1,6 +1,6 @@
 import { ChevronRight, ClipboardCheck, DoorClosed, DoorOpen, Hourglass, MapPin, MessageSquare, Search, Wrench } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from '@/lib/router';
 import { cn } from '@project/components/lib/utils';
 import { AreaSkeleton, LoadError, PageHeader, Segmented, money, telHref, workOrderTone } from '../../components/owner/kit';
 import { JobActions } from '../../components/vendor/actions';

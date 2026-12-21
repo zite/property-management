@@ -1,0 +1,31 @@
+{
+  "compilerOptions": {
+    "tsBuildInfoFile": "./.tsbuildinfo",
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "customConditions": ["zite-start"],
+    "jsx": "react-jsx",
+    "types": ["vite/client"],
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "incremental": true,
+    "strict": false,
+    "strictNullChecks": true,
+    "noFallthroughCasesInSwitch": true,
+    "paths": {
+      "@/*": ["./src/*"],
+      "~/*": ["./src/*"],
+      "@project/components/*": ["../../packages/components/*"],
+      "zitejs/db": ["../../.zite/db.ts"],
+      "zitejs/integrations": ["./.zite/integrations/index.ts"],
+      "zitejs/email": ["./.zite/integrations/email.ts"]
+    }
+  },
+  "include": ["src", ".zite", ".zite/*.d.ts", "../../.zite/*.d.ts", "vite.config.ts"],
+  "exclude": ["node_modules", "dist"]
+}

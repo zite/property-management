@@ -1,9 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { ClipboardCheck, FileSignature, Search } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router';
 import { toast } from 'sonner';
-import { saveInspection } from 'zitejs/api';
+import { saveInspection } from '../../functions/saveInspection.functions';
 import { INSPECTION_TYPES } from '@project/shared/constants';
 import { defaultAreas } from '@project/shared/inspections';
 import { can } from '@project/shared/roles';
@@ -111,7 +111,7 @@ export default function InspectionDialog({ open, onOpenChange, defaults = {} }: 
     if (Object.keys(next).length) return setErrors(next);
     setPending(true);
     try {
-      const res = await saveInspection({ action: 'create', unitId: unitId!, type, scheduledFor: scheduledFor!, inspectorId, leaseId: lease?.id ?? null });
+      const res = await saveInspection({ data: { action: 'create', unitId: unitId!, type, scheduledFor: scheduledFor!, inspectorId, leaseId: lease?.id ?? null } });
       invalidate(qc, 'inspections', 'units', 'leases', 'dashboard');
       toast.success(`${type} inspection scheduled`, { description: `${ws.unitLabel(unitId)} · ${shortDateTime(scheduledFor)}`, action: { label: 'Open', onClick: () => navigate(`/inspections/${res.id}`) } });
       onOpenChange(false);

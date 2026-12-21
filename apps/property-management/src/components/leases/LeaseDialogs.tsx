@@ -2,7 +2,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Receipt } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { saveRecurringCharge, updateLease } from 'zitejs/api';
+import { saveRecurringCharge } from '../../functions/saveRecurringCharge.functions';
+import { updateLease } from '../../functions/updateLease.functions';
 import { LEASE_TENANT_ROLES, LEASE_TYPES, RECURRING_FREQUENCIES } from '@project/shared/constants';
 import { addDays as addDayStr, addPeriods, daysBetween, periodOf, periodStart, prorateToMonthEnd } from '@project/shared/dates';
 import { defaultEndDate } from '@project/shared/leases';
@@ -248,14 +249,14 @@ export function RecurringChargeDialog({ detail, state, onOpenChange }: { detail:
         if (!description.trim()) throw new Error('Describe the charge — residents see it on their ledger.');
         if (!amount || amount <= 0) throw new Error('Enter the amount.');
         if (!start) throw new Error('Choose when it starts.');
-        message = (await saveRecurringCharge({ action: 'add', leaseId: l.id, accountId, description: description.trim(), amount, frequency: frequency as 'Monthly', startDate: start, endDate: end })).message;
+        message = (await saveRecurringCharge({ data: { action: 'add', leaseId: l.id, accountId, description: description.trim(), amount, frequency: frequency as 'Monthly', startDate: start, endDate: end } })).message;
       } else if (state?.mode === 'change' && charge) {
         if (!amount || amount <= 0) throw new Error('Enter the new amount.');
         if (!start) throw new Error('Choose when the new amount starts.');
-        message = (await saveRecurringCharge({ action: 'changeAmount', id: charge.id, amount, effectiveDate: start })).message;
+        message = (await saveRecurringCharge({ data: { action: 'changeAmount', id: charge.id, amount, effectiveDate: start } })).message;
       } else if (state?.mode === 'end' && charge) {
         if (!end) throw new Error('Choose the last day it covers.');
-        message = (await saveRecurringCharge({ action: 'end', id: charge.id, endDate: end })).message;
+        message = (await saveRecurringCharge({ data: { action: 'end', id: charge.id, endDate: end } })).message;
       }
       afterLeaseChange(qc, { money: true });
       toast.success(message);
@@ -363,7 +364,7 @@ export function AddPersonDialog({ detail, open, onOpenChange }: { detail: LeaseD
     if (mode === 'new' && !name.trim()) return setError('Enter their name.');
     setPending(true);
     try {
-      const res = await updateLease({ action: 'addPerson', leaseId: detail.lease.id, role: role as 'Co-tenant', ...(mode === 'existing' ? { tenantId: hit!.id } : { name: name.trim(), email: email.trim() || undefined, phone: phone.trim() || undefined }) });
+      const res = await updateLease({ data: { action: 'addPerson', leaseId: detail.lease.id, role: role as 'Co-tenant', ...(mode === 'existing' ? { tenantId: hit!.id } : { name: name.trim(), email: email.trim() || undefined, phone: phone.trim() || undefined }) } });
       afterLeaseChange(qc);
       toast.success(res.message);
       onOpenChange(false);
@@ -432,7 +433,7 @@ export function EditTermsDialog({ detail, open, onOpenChange }: { detail: LeaseD
     if (!rent || rent <= 0) return setError('Enter the monthly rent.');
     setPending(true);
     try {
-      await updateLease({ action: 'patch', leaseId: l.id, patch: { leaseType: type as 'Fixed term', startDate: start, endDate: type === 'Month-to-month' ? null : end, rent, deposit: deposit ?? 0 } });
+      await updateLease({ data: { action: 'patch', leaseId: l.id, patch: { leaseType: type as 'Fixed term', startDate: start, endDate: type === 'Month-to-month' ? null : end, rent, deposit: deposit ?? 0 } } });
       afterLeaseChange(qc);
       toast.success('Draft terms updated');
       onOpenChange(false);

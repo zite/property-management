@@ -12,9 +12,7 @@ export function useSession() {
   const signIn = useCallback(
     (hashPath?: string) => {
       if (hashPath) {
-        const target = `${window.location.origin}${window.location.pathname}${window.location.search}#${hashPath.startsWith('/') ? hashPath : `/${hashPath}`}`;
-        // Land on the destination first, so the round trip through sign-in returns there whichever way the platform reads it.
-        if (window.location.href !== target) window.location.hash = hashPath;
+        const target = `${window.location.origin}${hashPath.startsWith('/') ? hashPath : `/${hashPath}`}`;
         loginWithRedirect({ redirectUrl: target });
         return;
       }

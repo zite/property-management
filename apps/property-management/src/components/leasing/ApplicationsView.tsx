@@ -1,9 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Building2, CalendarRange, CircleDashed, CircleDollarSign, DoorOpen, Download, FileText, Pencil, RotateCcw, Save, Trash2, UserRound } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router';
 import { toast } from 'sonner';
-import { saveView } from 'zitejs/api';
+import { saveView } from '../../functions/saveView.functions';
 import { DropdownMenuItem, DropdownMenuSeparator } from '@project/components/ui/dropdown-menu';
 import { APPLICATION_STATUSES, type ApplicationStatus } from '@project/shared/constants';
 import { applicationRef, leaseRef } from '@project/shared/leases';
@@ -185,7 +185,7 @@ export function ApplicationsView({ surfaceKey, baseFilters = {}, lockedFilters =
   const saveCurrentView = async () => {
     if (!savedView) return;
     try {
-      await saveView({ action: 'update', id: savedView.id, config: { filters: cleanFilters(filters), options: options as unknown as Record<string, unknown> } });
+      await saveView({ data: { action: 'update', id: savedView.id, config: { filters: cleanFilters(filters), options: options as unknown as Record<string, unknown> } } });
       invalidate(qc, 'bootstrap');
       toast.success('View updated');
     } catch (e) {
@@ -379,7 +379,7 @@ export function ApplicationsView({ surfaceKey, baseFilters = {}, lockedFilters =
                   onSelect={async () => {
                     if (!(await app.confirm({ title: `Delete “${savedView.name}”?`, description: 'The view is removed for everyone it’s shared with. Applications aren’t affected.', confirmLabel: 'Delete view', destructive: true }))) return;
                     try {
-                      await saveView({ action: 'delete', id: savedView.id });
+                      await saveView({ data: { action: 'delete', id: savedView.id } });
                       invalidate(qc, 'bootstrap');
                       navigate('/leasing/applications');
                       toast.success('View deleted');

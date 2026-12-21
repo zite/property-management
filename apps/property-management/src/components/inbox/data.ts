@@ -1,7 +1,8 @@
 import { keepPreviousData, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import { toast } from 'sonner';
-import { listNotifications, updateNotifications, type ListNotificationsOutputType } from 'zitejs/api';
+import { listNotifications, type ListNotificationsOutputType } from '../../functions/listNotifications.functions';
+import { updateNotifications } from '../../functions/updateNotifications.functions';
 import type { Bootstrap } from '../../lib/types';
 import { errorMessage } from '../../lib/errors';
 import { invalidate, qk } from '../../lib/queries';
@@ -23,7 +24,7 @@ export const ik = {
 export function useNotifications(includeArchived: boolean) {
   return useQuery({
     queryKey: ik.list(includeArchived),
-    queryFn: () => listNotifications({ includeArchived }),
+    queryFn: () => listNotifications({ data: { includeArchived } }),
     placeholderData: keepPreviousData,
     staleTime: 15_000,
     refetchOnWindowFocus: true,
@@ -165,7 +166,7 @@ export function useInboxActions() {
       qc.setQueriesData<ListNotificationsOutputType>({ queryKey: ik.lists }, old => (old ? { ...old, notifications: old.notifications.map(n => (set.has(n.id) ? apply(n, action, opts.until ?? null, now) : n)) } : old));
       syncSidebarCount(qc);
       try {
-        await updateNotifications({ action, ids, until: opts.until });
+        await updateNotifications({ data: { action, ids, until: opts.until } });
         reconcileSoon(qc);
         if (opts.toast) toast.success(opts.toast, opts.undo ? { action: { label: 'Undo', onClick: opts.undo } } : undefined);
       } catch (e) {
@@ -186,7 +187,7 @@ export function useInboxActions() {
     qc.setQueriesData<ListNotificationsOutputType>({ queryKey: ik.lists }, old => (old ? { ...old, notifications: old.notifications.map(n => (isUnread(n) ? { ...n, readAt: now } : n)) } : old));
     syncSidebarCount(qc);
     try {
-      await updateNotifications({ action: 'read', allUnread: true });
+      await updateNotifications({ data: { action: 'read', allUnread: true } });
       reconcileSoon(qc);
       toast.success(`Marked ${unreadIds.length} ${unreadIds.length === 1 ? 'notification' : 'notifications'} read`, { action: { label: 'Undo', onClick: () => void act(unreadIds, 'unread').catch(() => undefined) } });
     } catch (e) {

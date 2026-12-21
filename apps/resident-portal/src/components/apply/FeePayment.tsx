@@ -3,7 +3,8 @@ import { loadStripe } from '@stripe/stripe-js';
 import { useQuery } from '@tanstack/react-query';
 import { CheckCircle2, Lock } from 'lucide-react';
 import { useState } from 'react';
-import { confirmApplicationFeePayment, createApplicationFeePayment } from 'zitejs/api';
+import { confirmApplicationFeePayment } from '../../functions/confirmApplicationFeePayment.functions';
+import { createApplicationFeePayment } from '../../functions/createApplicationFeePayment.functions';
 import { errorMessage } from '../../lib/errors';
 import { formatMoney } from '../../lib/format';
 import { useIsDark } from '../../lib/theme';
@@ -37,7 +38,7 @@ export default function FeePayment(props: Props) {
   const dark = useIsDark();
   const intent = useQuery({
     queryKey: ['portal', 'applications', 'fee', applicationId],
-    queryFn: () => createApplicationFeePayment({ id: applicationId }),
+    queryFn: () => createApplicationFeePayment({ data: { id: applicationId } }),
     // No publishable key, no payment form: don't create an intent nobody can pay.
     enabled: Boolean(stripePromise),
     staleTime: Infinity,
@@ -84,7 +85,7 @@ function AlreadyPaid({ applicationId, onPaid, beforePay, submitting, paymentInte
     if (!(await beforePay())) return;
     try {
       // A payment that went through on an earlier visit still needs recording before the application can be sent.
-      if (paymentIntentId && (status === 'succeeded' || status === 'processing')) await confirmApplicationFeePayment({ id: applicationId, paymentIntentId });
+      if (paymentIntentId && (status === 'succeeded' || status === 'processing')) await confirmApplicationFeePayment({ data: { id: applicationId, paymentIntentId } });
       await onPaid();
     } catch (e) {
       setError(errorMessage(e, 'Your application wasn’t submitted. Try again.'));
@@ -121,7 +122,7 @@ function PayForm({ applicationId, amount, currency, beforePay, onPaid, submittin
         setError(stripeError.message ?? 'Your card wasn’t charged. Check the details and try again.');
         return;
       }
-      const res = await confirmApplicationFeePayment({ id: applicationId, paymentIntentId: paymentIntent?.id ?? paymentIntentId });
+      const res = await confirmApplicationFeePayment({ data: { id: applicationId, paymentIntentId: paymentIntent?.id ?? paymentIntentId } });
       if (res.status === 'succeeded' || res.status === 'processing') {
         await onPaid();
       } else {

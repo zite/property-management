@@ -1,9 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Building, Building2, Home, Landmark, Store, Warehouse } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router';
 import { toast } from 'sonner';
-import { saveProperty } from 'zitejs/api';
+import { saveProperty } from '../../functions/saveProperty.functions';
 import { cn } from '@project/components/lib/utils';
 import { Switch } from '@project/components/ui/switch';
 import { PROPERTY_TYPES, type PropertyType } from '@project/shared/constants';
@@ -218,14 +218,14 @@ export default function PropertyDialog({ open, onOpenChange, defaults = {} }: Cr
     setPending(true);
     try {
       if (editId) {
-        const res = await saveProperty({ action: 'update', id: editId, fields });
+        const res = await saveProperty({ data: { action: 'update', id: editId, fields } });
         afterPortfolioWrite(qc);
         toast.success(res.changed ? `Saved ${fields.name}` : 'No changes to save');
       } else {
         const units = single
           ? [{ name: 'Main', beds: d.single.beds ?? 0, baths: d.single.baths ?? 1, squareFeet: d.single.squareFeet, marketRent: d.single.marketRent ?? 0, depositAmount: d.single.depositAmount ?? d.single.marketRent ?? 0, unitType: '', floor: '' }]
           : d.createUnits ? generateUnits(d.generator).map(u => ({ ...u, floor: '' })) : [];
-        const res = await saveProperty({ action: 'create', fields, units });
+        const res = await saveProperty({ data: { action: 'create', fields, units } });
         afterPortfolioWrite(qc);
         toast.success(`Added ${fields.name}`, {
           description: single ? 'Created as a single unit, ready to lease.' : res.unitsCreated ? `With ${plural(res.unitsCreated, 'unit')}.` : 'Add units from the property’s Units tab.',

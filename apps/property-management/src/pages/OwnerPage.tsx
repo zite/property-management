@@ -1,9 +1,10 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Archive, ArchiveRestore, ArrowUpRight, Building2, Globe, Link2, Lock, Mail, MapPin, MoreHorizontal, Pencil, Phone, Plus, Send, UserRound } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from '@/lib/router';
 import { toast } from 'sonner';
-import { saveOwner, sendOwnerMessage, type SaveOwnerInputType } from 'zitejs/api';
+import { saveOwner, type SaveOwnerInputType } from '../functions/saveOwner.functions';
+import { sendOwnerMessage } from '../functions/sendOwnerMessage.functions';
 import { cn } from '@project/components/lib/utils';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@project/components/ui/dropdown-menu';
 import { Popover, PopoverContent, PopoverTrigger } from '@project/components/ui/popover';
@@ -80,7 +81,7 @@ export function OwnerPage() {
     }
     if (!restoring && !(await app.confirm({ title: `Archive ${o.name}?`, description: 'They leave owner lists and pickers and lose portal access. Their statements, transactions and messages are kept.', confirmLabel: 'Archive owner', destructive: true }))) return;
     try {
-      await saveOwner({ action: restoring ? 'unarchive' : 'archive', id });
+      await saveOwner({ data: { action: restoring ? 'unarchive' : 'archive', id } });
       afterPortfolioWrite(qc);
       toast.success(restoring ? `Restored ${o.name}` : `Archived ${o.name}`);
     } catch (e) {
@@ -238,7 +239,7 @@ function OwnerMessages({ detail }: { detail: OwnerDetail }) {
   ];
   const send = async ({ mode, body }: { mode: string; body: string }) => {
     try {
-      const res = await sendOwnerMessage(mode === 'note' ? { mode: 'note', ownerId: o.id, body } : { mode: 'message', ownerId: o.id, body });
+      const res = await sendOwnerMessage({ data: mode === 'note' ? { mode: 'note', ownerId: o.id, body } : { mode: 'message', ownerId: o.id, body } });
       await qc.invalidateQueries({ queryKey: pk.owner(o.id) });
       invalidate(qc, 'messages', 'inbox');
       if (mode !== 'note') {
@@ -276,7 +277,7 @@ function OwnerRail({ detail }: { detail: OwnerDetail }) {
   const patch = async (fields: Extract<SaveOwnerInputType, { action: 'update' }>['fields'], success: string, rollback?: () => void) => {
     qc.setQueryData<OwnerDetail>(pk.owner(o.id), old => (old ? { ...old, owner: { ...old.owner, ...fields } } : old));
     try {
-      await saveOwner({ action: 'update', id: o.id, fields });
+      await saveOwner({ data: { action: 'update', id: o.id, fields } });
       afterPortfolioWrite(qc);
       toast.success(success);
     } catch (e) {
@@ -296,7 +297,7 @@ function OwnerRail({ detail }: { detail: OwnerDetail }) {
     if (!ok) return;
     setInviting(true);
     try {
-      const res = await sendOwnerMessage({ mode: 'invite', ownerId: o.id });
+      const res = await sendOwnerMessage({ data: { mode: 'invite', ownerId: o.id } });
       setPortal(null);
       afterPortfolioWrite(qc);
       if (res.delivery === 'Failed') toast.error(`The invite to ${o.email} didn’t go through. Check the address and try again.`);

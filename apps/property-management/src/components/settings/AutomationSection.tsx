@@ -1,9 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, BellRing, CalendarClock, CircleCheck, KeyRound, Loader2, Play, Receipt, Repeat, ShieldAlert, Wallet } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router';
 import { toast } from 'sonner';
-import { runAutomation, type RunAutomationOutputType } from 'zitejs/api';
+import { runAutomation, type RunAutomationOutputType } from '../../functions/runAutomation.functions';
 import { cn } from '@project/components/lib/utils';
 import { errorMessage } from '../../lib/errors';
 import { dateTime, plural, timeAgo } from '../../lib/format';
@@ -79,7 +79,7 @@ export default function AutomationSection() {
   const run = async () => {
     setRunning(true);
     try {
-      const res = await runAutomation({});
+      const res = await runAutomation();
       setFresh(res);
       qc.setQueryData<OrgSettingsData>(sk.org, old => (old ? { ...old, automation: { ranAt: res.ranAt, summary: res } } : old));
       invalidateMoney(qc);

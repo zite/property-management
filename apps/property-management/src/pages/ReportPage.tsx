@@ -1,5 +1,5 @@
 import { BarChart3, Lock } from 'lucide-react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams } from '@/lib/router';
 import { REPORT_BY_KEY } from '../components/reports/catalog';
 import { ReportView } from '../components/reports/ReportFrame';
 import { EmptyState } from '../components/primitives/bits';

@@ -1,5 +1,5 @@
-import { lazy, Suspense, type ReactNode } from 'react';
-import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { lazy, Suspense, useEffect, type ReactNode } from 'react';
+import { Navigate, Outlet, useNavigate } from '@/lib/router';
 import { Toaster } from 'sonner';
 import { TooltipProvider } from '@project/components/ui/tooltip';
 import { Layout, areasFor } from './components/Layout';
@@ -15,43 +15,41 @@ initSystemTheme();
 
 /**
  * Resident Portal: public listings and rental applications, plus separate
- * areas for residents, owners and vendors. HashRouter, not BrowserRouter —
- * the app is served from a path the runtime doesn't rewrite, so a refreshed
- * path-based link (the kind we email) would 404.
+ * areas for residents, owners and vendors.
  *
  * Every page loads on demand, so one area's code never slows another's.
  */
 
-const HomesPage = lazy(() => import('./pages/public/HomesPage'));
-const ListingPage = lazy(() => import('./pages/public/ListingPage'));
-const ApplyPage = lazy(() => import('./pages/public/ApplyPage'));
-const MyApplicationsPage = lazy(() => import('./pages/public/MyApplicationsPage'));
-const ApplicationStatusPage = lazy(() => import('./pages/public/ApplicationStatusPage'));
-const AccountPage = lazy(() => import('./pages/public/AccountPage'));
-const ResidentHomePage = lazy(() => import('./pages/resident/ResidentHomePage'));
-const PaymentsPage = lazy(() => import('./pages/resident/PaymentsPage'));
-const PayPage = lazy(() => import('./pages/resident/PayPage'));
-const MaintenancePage = lazy(() => import('./pages/resident/MaintenancePage'));
-const NewRequestPage = lazy(() => import('./pages/resident/NewRequestPage'));
-const RequestPage = lazy(() => import('./pages/resident/RequestPage'));
-const LeasePage = lazy(() => import('./pages/resident/LeasePage'));
-const DocumentsPage = lazy(() => import('./pages/resident/DocumentsPage'));
-const MessagesPage = lazy(() => import('./pages/resident/MessagesPage'));
-const OwnerHomePage = lazy(() => import('./pages/owner/OwnerHomePage'));
-const OwnerPropertyPage = lazy(() => import('./pages/owner/OwnerPropertyPage'));
-const StatementsPage = lazy(() => import('./pages/owner/StatementsPage'));
-const ApprovalsPage = lazy(() => import('./pages/owner/ApprovalsPage'));
-const OwnerDocumentsPage = lazy(() => import('./pages/owner/OwnerDocumentsPage'));
-const OwnerMessagesPage = lazy(() => import('./pages/owner/OwnerMessagesPage'));
-const VendorHomePage = lazy(() => import('./pages/vendor/VendorHomePage'));
-const VendorWorkOrderPage = lazy(() => import('./pages/vendor/VendorWorkOrderPage'));
-const VendorPaymentsPage = lazy(() => import('./pages/vendor/VendorPaymentsPage'));
-const VendorProfilePage = lazy(() => import('./pages/vendor/VendorProfilePage'));
+export const HomesPage = lazy(() => import('./pages/public/HomesPage'));
+export const ListingPage = lazy(() => import('./pages/public/ListingPage'));
+export const ApplyPage = lazy(() => import('./pages/public/ApplyPage'));
+export const MyApplicationsPage = lazy(() => import('./pages/public/MyApplicationsPage'));
+export const ApplicationStatusPage = lazy(() => import('./pages/public/ApplicationStatusPage'));
+export const AccountPage = lazy(() => import('./pages/public/AccountPage'));
+export const ResidentHomePage = lazy(() => import('./pages/resident/ResidentHomePage'));
+export const PaymentsPage = lazy(() => import('./pages/resident/PaymentsPage'));
+export const PayPage = lazy(() => import('./pages/resident/PayPage'));
+export const MaintenancePage = lazy(() => import('./pages/resident/MaintenancePage'));
+export const NewRequestPage = lazy(() => import('./pages/resident/NewRequestPage'));
+export const RequestPage = lazy(() => import('./pages/resident/RequestPage'));
+export const LeasePage = lazy(() => import('./pages/resident/LeasePage'));
+export const DocumentsPage = lazy(() => import('./pages/resident/DocumentsPage'));
+export const MessagesPage = lazy(() => import('./pages/resident/MessagesPage'));
+export const OwnerHomePage = lazy(() => import('./pages/owner/OwnerHomePage'));
+export const OwnerPropertyPage = lazy(() => import('./pages/owner/OwnerPropertyPage'));
+export const StatementsPage = lazy(() => import('./pages/owner/StatementsPage'));
+export const ApprovalsPage = lazy(() => import('./pages/owner/ApprovalsPage'));
+export const OwnerDocumentsPage = lazy(() => import('./pages/owner/OwnerDocumentsPage'));
+export const OwnerMessagesPage = lazy(() => import('./pages/owner/OwnerMessagesPage'));
+export const VendorHomePage = lazy(() => import('./pages/vendor/VendorHomePage'));
+export const VendorWorkOrderPage = lazy(() => import('./pages/vendor/VendorWorkOrderPage'));
+export const VendorPaymentsPage = lazy(() => import('./pages/vendor/VendorPaymentsPage'));
+export const VendorProfilePage = lazy(() => import('./pages/vendor/VendorProfilePage'));
 
-const Page = ({ children }: { children: ReactNode }) => <Suspense fallback={<PageSkeleton />}>{children}</Suspense>;
+export const Page = ({ children }: { children: ReactNode }) => <Suspense fallback={<PageSkeleton />}>{children}</Suspense>;
 
 /** `/`: signed-in people land in their own area; everyone else sees homes for rent. */
-function Landing() {
+export function Landing() {
   const { user, isLoading } = useSession();
   const me = useMe();
   if (isLoading || (user && me.isPending)) return <PageSkeleton variant="list" />;
@@ -62,7 +60,7 @@ function Landing() {
 }
 
 /** Gate for an area: sign in first, then prove the account has that role. */
-function RequireArea({ area, children }: { area: 'resident' | 'owner' | 'vendor'; children: ReactNode }) {
+export function RequireArea({ area, children }: { area: 'resident' | 'owner' | 'vendor'; children: ReactNode }) {
   const { user, isLoading } = useSession();
   const me = useMe();
   if (isLoading || (user && me.isPending)) return <PageSkeleton />;
@@ -91,50 +89,35 @@ function RequireArea({ area, children }: { area: 'resident' | 'owner' | 'vendor'
   return <Page>{children}</Page>;
 }
 
+export function Fallback() {
+  return <Navigate to="/" replace />;
+}
+
+/** Old links were /#/path; send them on to /path. */
+function useHashLinks() {
+  const navigate = useNavigate();
+  useEffect(() => {
+    const go = () => {
+      const h = window.location.hash;
+      if (h.startsWith('#/')) navigate(h.slice(1), { replace: true });
+    };
+    go();
+    window.addEventListener('hashchange', go);
+    return () => window.removeEventListener('hashchange', go);
+  }, [navigate]);
+}
+
 export default function App() {
   const portal = usePortal();
   useBrand(portal.data?.settings.brandColor);
   const dark = useIsDark();
+  useHashLinks();
 
   return (
     <TooltipProvider delayDuration={250}>
-      <HashRouter>
-        <Layout>
-          <Routes>
-            <Route path="/" element={<Landing />} />
-            <Route path="/homes" element={<Page><HomesPage /></Page>} />
-            <Route path="/homes/:slug" element={<Page><ListingPage /></Page>} />
-            <Route path="/homes/:slug/apply" element={<Page><ApplyPage /></Page>} />
-            <Route path="/applications" element={<Page><MyApplicationsPage /></Page>} />
-            <Route path="/applications/:id" element={<Page><ApplicationStatusPage /></Page>} />
-            <Route path="/account" element={<Page><AccountPage /></Page>} />
-
-            <Route path="/resident" element={<RequireArea area="resident"><ResidentHomePage /></RequireArea>} />
-            <Route path="/resident/payments" element={<RequireArea area="resident"><PaymentsPage /></RequireArea>} />
-            <Route path="/resident/pay" element={<RequireArea area="resident"><PayPage /></RequireArea>} />
-            <Route path="/resident/maintenance" element={<RequireArea area="resident"><MaintenancePage /></RequireArea>} />
-            <Route path="/resident/maintenance/new" element={<RequireArea area="resident"><NewRequestPage /></RequireArea>} />
-            <Route path="/resident/maintenance/:number" element={<RequireArea area="resident"><RequestPage /></RequireArea>} />
-            <Route path="/resident/lease" element={<RequireArea area="resident"><LeasePage /></RequireArea>} />
-            <Route path="/resident/documents" element={<RequireArea area="resident"><DocumentsPage /></RequireArea>} />
-            <Route path="/resident/messages" element={<RequireArea area="resident"><MessagesPage /></RequireArea>} />
-
-            <Route path="/owner" element={<RequireArea area="owner"><OwnerHomePage /></RequireArea>} />
-            <Route path="/owner/properties/:id" element={<RequireArea area="owner"><OwnerPropertyPage /></RequireArea>} />
-            <Route path="/owner/statements" element={<RequireArea area="owner"><StatementsPage /></RequireArea>} />
-            <Route path="/owner/approvals" element={<RequireArea area="owner"><ApprovalsPage /></RequireArea>} />
-            <Route path="/owner/documents" element={<RequireArea area="owner"><OwnerDocumentsPage /></RequireArea>} />
-            <Route path="/owner/messages" element={<RequireArea area="owner"><OwnerMessagesPage /></RequireArea>} />
-
-            <Route path="/vendor" element={<RequireArea area="vendor"><VendorHomePage /></RequireArea>} />
-            <Route path="/vendor/work-orders/:number" element={<RequireArea area="vendor"><VendorWorkOrderPage /></RequireArea>} />
-            <Route path="/vendor/payments" element={<RequireArea area="vendor"><VendorPaymentsPage /></RequireArea>} />
-            <Route path="/vendor/profile" element={<RequireArea area="vendor"><VendorProfilePage /></RequireArea>} />
-
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </Layout>
-      </HashRouter>
+      <Layout>
+        <Outlet />
+      </Layout>
       <Toaster position="bottom-center" theme={dark ? 'dark' : 'light'} closeButton toastOptions={{ className: 'text-[15px] rounded-xl' }} />
     </TooltipProvider>
   );

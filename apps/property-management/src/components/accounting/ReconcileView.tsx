@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2, History, Loader2, Scale, Undo2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { saveReconciliation } from 'zitejs/api';
+import { saveReconciliation } from '../../functions/saveReconciliation.functions';
 import { cn } from '@project/components/lib/utils';
 import { fromCents, toCents } from '@project/shared/money';
 import { useAppActions } from '../../lib/app-actions';
@@ -69,7 +69,7 @@ function StartForm({ data, accountId, onCancel }: { data: ReconciliationData; ac
     setPending(true);
     setError(null);
     try {
-      await saveReconciliation({ action: 'start', accountId, statementDate, statementBalance: balance });
+      await saveReconciliation({ data: { action: 'start', accountId, statementDate, statementBalance: balance } });
       invalidate(qc, 'accounting');
     } catch (e) {
       setError(errorMessage(e, 'Couldn’t start the reconciliation'));
@@ -124,7 +124,7 @@ function Workspace({ data, accountId, onDone }: { data: ReconciliationData; acco
     dirty.current = false;
     setSaving('saving');
     try {
-      await saveReconciliation({ action: 'save', id: rec.id, cleared: [...c], statementBalance: b ?? undefined, statementDate: d && d !== rec.statementDate ? d : undefined });
+      await saveReconciliation({ data: { action: 'save', id: rec.id, cleared: [...c], statementBalance: b ?? undefined, statementDate: d && d !== rec.statementDate ? d : undefined } });
       setSaving('saved');
       if (d && d !== rec.statementDate) void qc.invalidateQueries({ queryKey: ['accounting', 'reconciliation', accountId] });
     } catch (e) {
@@ -157,7 +157,7 @@ function Workspace({ data, accountId, onDone }: { data: ReconciliationData; acco
     if (!balanced || busy) return;
     setBusy('finish');
     try {
-      await saveReconciliation({ action: 'finish', id: rec.id, cleared: [...checked] });
+      await saveReconciliation({ data: { action: 'finish', id: rec.id, cleared: [...checked] } });
       dirty.current = false;
       invalidate(qc, 'accounting');
       toast.success('Reconciliation finished', { description: `${data.account.name} is reconciled through ${fullDate(rec.statementDate)} · ${plural(checked.size, 'transaction')} cleared` });
@@ -176,7 +176,7 @@ function Workspace({ data, accountId, onDone }: { data: ReconciliationData; acco
     setBusy('discard');
     try {
       dirty.current = false;
-      await saveReconciliation({ action: 'discard', id: rec.id });
+      await saveReconciliation({ data: { action: 'discard', id: rec.id } });
       invalidate(qc, 'accounting');
       toast.success('Reconciliation discarded');
       onDone();
@@ -300,7 +300,7 @@ function HistoryList({ data, accountId }: { data: ReconciliationData; accountId:
     if (!ok) return;
     setUndoing(id);
     try {
-      await saveReconciliation({ action: 'undo', id });
+      await saveReconciliation({ data: { action: 'undo', id } });
       invalidate(qc, 'accounting');
       toast.success('Reconciliation reopened');
     } catch (e) {

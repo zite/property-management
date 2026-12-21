@@ -1,9 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { CalendarDays, ChevronDown, ChevronUp, ClipboardCheck, ExternalLink, FileText, Home, Link2, LogOut, Megaphone, Pencil, Plus, UserRound, Wrench, X } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from '@/lib/router';
 import { toast } from 'sonner';
-import { saveUnit, type SaveUnitInputType } from 'zitejs/api';
+import { saveUnit, type SaveUnitInputType } from '../functions/saveUnit.functions';
 import { cn } from '@project/components/lib/utils';
 import { Popover, PopoverContent, PopoverTrigger } from '@project/components/ui/popover';
 import { leaseRef } from '@project/shared/leases';
@@ -361,7 +361,7 @@ function UnitRail({ detail, picker, setPicker }: { detail: UnitDetail; picker: '
 
   const save = async (fields: Extract<SaveUnitInputType, { action: 'update' }>['fields'], message?: string) => {
     try {
-      await saveUnit({ action: 'update', id: u.id, fields });
+      await saveUnit({ data: { action: 'update', id: u.id, fields } });
       afterPortfolioWrite(qc);
       if (message) toast.success(message);
     } catch (e) {

@@ -1,9 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Building2, Car, HeartPulse, Lock, Mail, MessageSquare, PawPrint, Phone, Plus, Send, UserRound } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router';
 import { toast } from 'sonner';
-import { messageResident } from 'zitejs/api';
+import { messageResident } from '../../functions/messageResident.functions';
 import { cn } from '@project/components/lib/utils';
 import type { LeasePhase } from '@project/shared/constants';
 import { useAppActions } from '../../lib/app-actions';
@@ -33,7 +33,7 @@ export function ResidentRail({ detail }: { detail: ResidentDetail }) {
   const invite = async () => {
     setInviting(true);
     try {
-      const res = await messageResident({ action: 'invite', tenantId: t.id });
+      const res = await messageResident({ data: { action: 'invite', tenantId: t.id } });
       if (res.failed) toast.warning(res.message);
       else toast.success(res.message, { description: detail.portalConfigured ? undefined : 'The portal link is added once the portal has been opened once.' });
       await qc.invalidateQueries({ queryKey: rk.detail(t.id) });
@@ -175,7 +175,7 @@ export function ResidentMessages({ detail }: { detail: ResidentDetail }) {
   const t = detail.tenant;
   useEffect(() => {
     if (detail.unread > 0) {
-      void messageResident({ action: 'read', tenantIds: [t.id] })
+      void messageResident({ data: { action: 'read', tenantIds: [t.id] } })
         .then(() => {
           void qc.invalidateQueries({ queryKey: rk.detail(t.id) });
           invalidate(qc, 'bootstrap', 'inbox', 'messages', 'residents');
@@ -194,9 +194,9 @@ export function ResidentMessages({ detail }: { detail: ResidentDetail }) {
   ];
   const send = async ({ mode, body }: { mode: string; body: string }) => {
     try {
-      if (mode === 'note') await messageResident({ action: 'note', tenantId: t.id, body, leaseId: detail.currentLeaseId ?? undefined });
+      if (mode === 'note') await messageResident({ data: { action: 'note', tenantId: t.id, body, leaseId: detail.currentLeaseId ?? undefined } });
       else {
-        const res = await messageResident({ action: 'send', tenantIds: [t.id], body, leaseId: detail.currentLeaseId ?? undefined, portalOnly: mode === 'portal' });
+        const res = await messageResident({ data: { action: 'send', tenantIds: [t.id], body, leaseId: detail.currentLeaseId ?? undefined, portalOnly: mode === 'portal' } });
         if (res.failed) toast.warning(res.message);
         else toast.success(res.message);
       }

@@ -3,9 +3,9 @@ import {
   CalendarClock, CircleCheck, ExternalLink, Flag, Lock, Mail, MessageSquare, Phone, Receipt, Repeat, ShieldAlert, ShieldCheck, ShieldQuestion, Star, Tag, UserRound, Wrench,
 } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router';
 import { toast } from 'sonner';
-import { addWorkOrderComment } from 'zitejs/api';
+import { addWorkOrderComment } from '../../functions/addWorkOrderComment.functions';
 import { cn } from '@project/components/lib/utils';
 import { workOrderRef } from '@project/shared/leases';
 import { errorMessage } from '../../lib/errors';
@@ -107,7 +107,7 @@ export function WorkOrderMain({ detail, compact }: { detail: WorkOrderDetail; co
 
   useEffect(() => {
     if (w.unreadCount > 0) {
-      void addWorkOrderComment({ mode: 'read', workOrderId: w.id })
+      void addWorkOrderComment({ data: { mode: 'read', workOrderId: w.id } })
         .then(() => invalidate(qc, 'bootstrap', 'inbox', 'messages'))
         .catch(() => undefined);
     }
@@ -121,7 +121,7 @@ export function WorkOrderMain({ detail, compact }: { detail: WorkOrderDetail; co
 
   const send = async ({ mode, body }: { mode: string; body: string }) => {
     try {
-      await addWorkOrderComment(mode === 'note' ? { mode: 'note', workOrderId: w.id, body } : { mode: mode as 'tenant' | 'vendor', workOrderId: w.id, body });
+      await addWorkOrderComment({ data: mode === 'note' ? { mode: 'note', workOrderId: w.id, body } : { mode: mode as 'tenant' | 'vendor', workOrderId: w.id, body } });
       await qc.invalidateQueries({ queryKey: wok.detail(w.number) });
       invalidate(qc, 'messages', 'inbox');
       if (mode !== 'note') toast.success('Message sent');

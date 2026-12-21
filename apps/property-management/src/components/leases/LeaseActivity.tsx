@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Lock, Mail, MessageSquare } from 'lucide-react';
 import { useEffect } from 'react';
 import { toast } from 'sonner';
-import { messageResident } from 'zitejs/api';
+import { messageResident } from '../../functions/messageResident.functions';
 import { errorMessage } from '../../lib/errors';
 import { invalidate } from '../../lib/queries';
 import { useWorkspace } from '../../lib/workspace';
@@ -20,7 +20,7 @@ export function LeaseActivity({ detail }: { detail: LeaseDetail }) {
 
   useEffect(() => {
     if (detail.unread > 0 && detail.people.length) {
-      void messageResident({ action: 'read', tenantIds: detail.people.map(p => p.id).slice(0, 20) })
+      void messageResident({ data: { action: 'read', tenantIds: detail.people.map(p => p.id).slice(0, 20) } })
         .then(() => {
           void qc.invalidateQueries({ queryKey: lk.detail(l.id) });
           invalidate(qc, 'bootstrap', 'inbox', 'messages', 'residents');
@@ -40,9 +40,9 @@ export function LeaseActivity({ detail }: { detail: LeaseDetail }) {
   const send = async ({ mode, body }: { mode: string; body: string }) => {
     try {
       if (mode === 'note') {
-        await messageResident({ action: 'note', tenantId: primary!.id, leaseId: l.id, body });
+        await messageResident({ data: { action: 'note', tenantId: primary!.id, leaseId: l.id, body } });
       } else {
-        const res = await messageResident({ action: 'send', tenantIds: signers.map(p => p.id), leaseId: l.id, body, subject: `About your lease at ${ws.unitLabel(l.unitId, l.propertyId)}`, portalOnly: mode === 'portal' });
+        const res = await messageResident({ data: { action: 'send', tenantIds: signers.map(p => p.id), leaseId: l.id, body, subject: `About your lease at ${ws.unitLabel(l.unitId, l.propertyId)}`, portalOnly: mode === 'portal' } });
         if (res.failed) toast.warning(res.message);
         else toast.success(res.message);
       }

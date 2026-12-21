@@ -1,6 +1,6 @@
 import { CalendarClock, ChevronRight, Image as ImageIcon, Plus, Star, Wrench } from 'lucide-react';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router';
 import { CategoryGlyph, EmergencyCard, LoadError, RequestStatusPill, ResidentSkeleton } from '../../components/resident/bits';
 import { LeaseSwitcher, ResidentHeader } from '../../components/resident/ResidentHeader';
 import { Segmented } from '../../components/resident/Segmented';

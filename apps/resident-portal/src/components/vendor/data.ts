@@ -1,17 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import {
-  getVendorProfile,
-  getVendorWorkOrder,
-  listVendorBills,
-  listVendorWorkOrders,
-  updateVendorWorkOrder,
-  type GetVendorProfileOutputType,
-  type GetVendorWorkOrderOutputType,
-  type ListVendorBillsOutputType,
-  type ListVendorWorkOrdersOutputType,
-  type UpdateVendorWorkOrderInputType,
-} from 'zitejs/api';
+import { getVendorProfile, type GetVendorProfileOutputType } from '../../functions/getVendorProfile.functions';
+import { getVendorWorkOrder, type GetVendorWorkOrderOutputType } from '../../functions/getVendorWorkOrder.functions';
+import { listVendorBills, type ListVendorBillsOutputType } from '../../functions/listVendorBills.functions';
+import { listVendorWorkOrders, type ListVendorWorkOrdersOutputType } from '../../functions/listVendorWorkOrders.functions';
+import { updateVendorWorkOrder, type UpdateVendorWorkOrderInputType } from '../../functions/updateVendorWorkOrder.functions';
 import { errorMessage } from '../../lib/errors';
 import { qk, retry } from '../../lib/queries';
 
@@ -31,11 +24,11 @@ export const vendorKeys = {
   profile: [...qk.vendor, 'profile'] as const,
 };
 
-export const useVendorWorkOrders = () => useQuery({ queryKey: vendorKeys.workOrders, queryFn: () => listVendorWorkOrders({}), retry, staleTime: 15_000 });
+export const useVendorWorkOrders = () => useQuery({ queryKey: vendorKeys.workOrders, queryFn: () => listVendorWorkOrders({ data: {} }), retry, staleTime: 15_000 });
 export const useVendorWorkOrder = (number: number) =>
-  useQuery({ queryKey: vendorKeys.workOrder(number), queryFn: () => getVendorWorkOrder({ number }), retry, staleTime: 15_000, enabled: Number.isInteger(number) && number > 0 });
-export const useVendorBills = () => useQuery({ queryKey: vendorKeys.bills, queryFn: () => listVendorBills({}), retry, staleTime: 60_000 });
-export const useVendorProfile = () => useQuery({ queryKey: vendorKeys.profile, queryFn: () => getVendorProfile({}), retry, staleTime: 60_000 });
+  useQuery({ queryKey: vendorKeys.workOrder(number), queryFn: () => getVendorWorkOrder({ data: { number } }), retry, staleTime: 15_000, enabled: Number.isInteger(number) && number > 0 });
+export const useVendorBills = () => useQuery({ queryKey: vendorKeys.bills, queryFn: () => listVendorBills({ data: {} }), retry, staleTime: 60_000 });
+export const useVendorProfile = () => useQuery({ queryKey: vendorKeys.profile, queryFn: () => getVendorProfile({ data: {} }), retry, staleTime: 60_000 });
 
 const SUCCESS: Record<UpdateVendorWorkOrderInputType['action'], (ref: string) => string> = {
   schedule: ref => `${ref} is scheduled. The resident has been told when to expect you.`,
@@ -51,7 +44,7 @@ const SUCCESS: Record<UpdateVendorWorkOrderInputType['action'], (ref: string) =>
 export function useVendorUpdate() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (input: UpdateVendorWorkOrderInputType) => updateVendorWorkOrder(input),
+    mutationFn: (input: UpdateVendorWorkOrderInputType) => updateVendorWorkOrder({ data: input ?? {} }),
     onMutate: async input => {
       const optimistic: Partial<VendorRow> =
         input.action === 'start'

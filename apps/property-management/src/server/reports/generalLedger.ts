@@ -1,4 +1,4 @@
-import { ZiteError } from 'zitejs/backend';
+import { ZiteError } from 'zitejs/start';
 import { zite } from 'zitejs/db';
 import { fromCents, toCents } from '@project/shared/money';
 import { isDebitNormal, type AccountRow } from '@project/shared/server/accounts';

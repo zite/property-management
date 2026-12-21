@@ -1,5 +1,5 @@
 import { useQuery, type QueryClient } from '@tanstack/react-query';
-import { getLeaseLedger, type GetLeaseLedgerOutputType } from 'zitejs/api';
+import { getLeaseLedger, type GetLeaseLedgerOutputType } from '../../functions/getLeaseLedger.functions';
 import { invalidateMoney, qk, retryUnlessNotFound } from '../../lib/queries';
 
 /**
@@ -18,7 +18,7 @@ export const ledgerKey = (leaseId: string) => [...qk.ledger, leaseId] as const;
 export function useLeaseLedger(leaseId: string | null | undefined) {
   return useQuery({
     queryKey: ledgerKey(leaseId ?? ''),
-    queryFn: () => getLeaseLedger({ leaseId: leaseId! }),
+    queryFn: () => getLeaseLedger({ data: { leaseId: leaseId! } }),
     enabled: Boolean(leaseId),
     retry: retryUnlessNotFound,
     staleTime: 15_000,

@@ -1,6 +1,6 @@
 import { Download, FileText, Plus } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router';
 import { DropdownMenuItem } from '@project/components/ui/dropdown-menu';
 import type { LeasePhase } from '@project/shared/constants';
 import { leaseRef } from '@project/shared/leases';

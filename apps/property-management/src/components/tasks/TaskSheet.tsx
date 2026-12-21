@@ -1,6 +1,6 @@
 import { CalendarDays, Link2, Pencil, Tag, Trash2, X, Zap } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router';
 import { cn } from '@project/components/lib/utils';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@project/components/ui/sheet';
 import { useAppActions } from '../../lib/app-actions';

@@ -1,9 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, Building2, CircleCheck, Info, Settings2, Sparkles, Trash2, UserPlus } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router';
 import { toast } from 'sonner';
-import { clearDemoData, type ClearDemoDataOutputType } from 'zitejs/api';
+import { clearDemoData, type ClearDemoDataOutputType } from '../../functions/clearDemoData.functions';
 import { useAppActions } from '../../lib/app-actions';
 import { errorMessage } from '../../lib/errors';
 import { fullDate } from '../../lib/format';
@@ -69,7 +69,7 @@ export default function DemoDataSection() {
     setRun({ total, deleted });
     try {
       for (let i = 0; i < 80; i++) {
-        const res = await clearDemoData({});
+        const res = await clearDemoData({ data: {} });
         deleted += res.deleted;
         setRun({ total: Math.max(total, deleted + res.remaining), deleted });
         if (res.done) break;

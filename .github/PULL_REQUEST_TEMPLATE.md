@@ -9,11 +9,10 @@
 ## How it was verified
 
 <!-- A clean type-check is not proof: SQL identifier mistakes and bad joins only
-     surface at runtime. Say which endpoints or screens you actually exercised,
+     surface at runtime. Say which server functions or screens you actually exercised,
      and against what data. -->
 
-- [ ] `yarn run check`, with the `tsc` and `vite build` lines clean
-- [ ] `yarn generate` run (if an endpoint was added, renamed or deleted)
+- [ ] `npm run check` and `npm run build` pass
 - [ ] Exercised against a real workspace, not just a type-check
 - [ ] Checked the screens this touches at phone width, in light and dark
 

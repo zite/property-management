@@ -1,6 +1,6 @@
 import { CircleCheck, CircleDashed, Receipt } from 'lucide-react';
 import { useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router';
 import { Switch } from '@project/components/ui/switch';
 import { useWorkspace } from '../../lib/workspace';
 import { MoneyInput, NumberInput, Segmented, TextArea } from '../form/fields';

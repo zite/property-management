@@ -2,7 +2,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { CalendarClock, Check, Copy, Mail, PanelRight, Phone, UserRoundCheck, XCircle } from 'lucide-react';
 import { memo, useEffect, useMemo, useState, type MouseEvent, type ReactNode } from 'react';
 import { toast } from 'sonner';
-import { replyToInquiry, scheduleShowing } from 'zitejs/api';
+import { replyToInquiry } from '../../functions/replyToInquiry.functions';
+import { scheduleShowing } from '../../functions/scheduleShowing.functions';
 import { cn } from '@project/components/lib/utils';
 import { ContextMenuItem, ContextMenuSeparator, ContextMenuShortcut, ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger } from '@project/components/ui/context-menu';
 import { INQUIRY_STATUSES } from '@project/shared/constants';
@@ -239,7 +240,7 @@ export function ShowingDialog({ lead, open, onOpenChange }: { lead: Inquiry | nu
   const run = async (showingAt: string | null) => {
     setPending(true);
     try {
-      const res = await scheduleShowing({ inquiryId: lead.id, showingAt, assigneeId, notifyLead: notifyLead && Boolean(lead.email), message: message.trim() || undefined });
+      const res = await scheduleShowing({ data: { inquiryId: lead.id, showingAt, assigneeId, notifyLead: notifyLead && Boolean(lead.email), message: message.trim() || undefined } });
       afterLeasingWrite(qc);
       void qc.invalidateQueries({ queryKey: lk.inquiryDetail(lead.id) });
       if (!showingAt) toast.success('Showing canceled');
@@ -330,7 +331,7 @@ export function LostDialog({ lead, open, onOpenChange }: { lead: Inquiry | null;
         setPending(true);
         try {
           await update([lead], { status: 'Closed' }, { lostReason: reason, toast: `${lead.name} marked lost` });
-          if (note.trim()) await replyToInquiry({ mode: 'note', inquiryId: lead.id, body: `Lost — ${reason}: ${note.trim()}` });
+          if (note.trim()) await replyToInquiry({ data: { mode: 'note', inquiryId: lead.id, body: `Lost — ${reason}: ${note.trim()}` } });
           void qc.invalidateQueries({ queryKey: lk.inquiryDetail(lead.id) });
           onOpenChange(false);
         } catch {
@@ -365,7 +366,7 @@ export function useSendApplicationLink() {
     const first = firstName(lead.name) || lead.name;
     if (!(await app.confirm({ title: `Send ${first} the application link?`, description: `Emails ${lead.email} a link to apply for ${lead.listingTitle ?? 'the listing'} online. It’s saved on the lead’s conversation.`, confirmLabel: 'Send link' }))) return;
     try {
-      const res = await replyToInquiry({ mode: 'application_link', inquiryId: lead.id });
+      const res = await replyToInquiry({ data: { mode: 'application_link', inquiryId: lead.id } });
       afterLeasingWrite(qc);
       void qc.invalidateQueries({ queryKey: lk.inquiryDetail(lead.id) });
       if (res.delivery === 'Failed') toast.error(`The email to ${lead.email} couldn’t be delivered`, { description: 'It’s saved on the lead as not delivered.' });

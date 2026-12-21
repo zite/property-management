@@ -1,4 +1,4 @@
-import { ZiteError } from 'zitejs/backend';
+import { ZiteError } from 'zitejs/start';
 import { zite } from 'zitejs/db';
 import { logActivity } from '@project/shared/server/activity';
 import type { Actor } from '@project/shared/server/actor';

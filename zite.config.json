@@ -1,5 +1,15 @@
 {
   "project": {
     "name": "Property Management"
-  }
+  },
+  "integrations": {
+    "email-1": {
+      "type": "email",
+      "provider": "zite_email"
+    },
+    "anthropic-1": {
+      "type": "anthropic"
+    }
+  },
+  "runtime": "start"
 }

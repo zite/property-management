@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Check, Info, TriangleAlert } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { decideApplication } from 'zitejs/api';
+import { decideApplication } from '../../functions/decideApplication.functions';
 import { cn } from '@project/components/lib/utils';
 import { applicationRef } from '@project/shared/leases';
 import { useAppActions } from '../../lib/app-actions';
@@ -90,10 +90,10 @@ export function DecisionDialog({ kind, target, onOpenChange, otherOpen = 0 }: { 
     try {
       const allConditions = [...conditions, ...(custom.trim() ? [custom.trim()] : [])];
       const res =
-        kind === 'approve' ? await decideApplication({ action: 'approve', id: target.id, conditions: allConditions, note, notifyApplicant })
-        : kind === 'deny' ? await decideApplication({ action: 'deny', id: target.id, reason: reason!, note, notifyApplicant })
-        : kind === 'withdraw' ? await decideApplication({ action: 'withdraw', id: target.id, note })
-        : await decideApplication({ action: 'reopen', id: target.id, note });
+        kind === 'approve' ? await decideApplication({ data: { action: 'approve', id: target.id, conditions: allConditions, note, notifyApplicant } })
+        : kind === 'deny' ? await decideApplication({ data: { action: 'deny', id: target.id, reason: reason!, note, notifyApplicant } })
+        : kind === 'withdraw' ? await decideApplication({ data: { action: 'withdraw', id: target.id, note } })
+        : await decideApplication({ data: { action: 'reopen', id: target.id, note } });
       await qc.invalidateQueries({ queryKey: lk.applicationDetail(target.number ?? 0) });
       afterLeasingWrite(qc);
       const emailed = res.emailed === 'Sent' ? ` ${first} was emailed.` : res.emailed === 'Failed' ? ` The email to ${first} couldn’t be delivered.` : '';

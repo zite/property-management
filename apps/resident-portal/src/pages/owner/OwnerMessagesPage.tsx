@@ -2,7 +2,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Mail, MessagesSquare, Phone } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { toast } from 'sonner';
-import { markOwnerMessagesRead, sendOwnerMessage } from 'zitejs/api';
+import { markOwnerMessagesRead } from '../../functions/markOwnerMessagesRead.functions';
+import { sendOwnerMessage } from '../../functions/sendOwnerMessage.functions';
 import { Conversation } from '../../components/owner/Conversation';
 import { ownerKeys, useOwnerMessages, type OwnerMessages } from '../../components/owner/data';
 import { AreaSkeleton, LoadError, PageHeader, Panel, telHref } from '../../components/owner/kit';
@@ -24,7 +25,7 @@ export default function OwnerMessagesPage() {
   useEffect(() => {
     if (!q.data || marked.current || unread === 0 || isDemoPreview()) return;
     marked.current = true;
-    markOwnerMessagesRead({})
+    markOwnerMessagesRead({ data: {} })
       .then(() => {
         qc.invalidateQueries({ queryKey: qk.me });
       })
@@ -34,7 +35,7 @@ export default function OwnerMessagesPage() {
   }, [q.data, unread, qc]);
 
   const send = useMutation({
-    mutationFn: (body: string) => sendOwnerMessage({ body }),
+    mutationFn: (body: string) => sendOwnerMessage({ data: { body } }),
     onMutate: async body => {
       await qc.cancelQueries({ queryKey: ownerKeys.messages });
       const prev = qc.getQueryData<OwnerMessages>(ownerKeys.messages);

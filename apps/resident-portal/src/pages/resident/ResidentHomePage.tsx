@@ -2,7 +2,7 @@ import {
   ArrowRight, CalendarClock, CheckCircle2, ChevronRight, ClipboardCheck, FileText, KeyRound, Megaphone, MessageSquare, PenLine, Pin, Receipt, Sparkles, Star, Truck, Wrench, type LucideIcon,
 } from 'lucide-react';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router';
 import { cn } from '@project/components/lib/utils';
 import { CategoryGlyph, EmergencyCard, LoadError, Panel, RequestStatusPill, ResidentSkeleton } from '../../components/resident/bits';
 import { LeaseSwitcher, ResidentHeader } from '../../components/resident/ResidentHeader';

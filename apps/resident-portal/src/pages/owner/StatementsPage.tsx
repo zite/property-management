@@ -1,9 +1,9 @@
 import { useMutation } from '@tanstack/react-query';
 import { Download, FileSearch, Info, ListOrdered, Receipt } from 'lucide-react';
 import { useId, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from '@/lib/router';
 import { toast } from 'sonner';
-import { getOwnerStatementPdf } from 'zitejs/api';
+import { getOwnerStatementPdf } from '../../functions/getOwnerStatementPdf.functions';
 import { cn } from '@project/components/lib/utils';
 import { useOwnerOverview, useOwnerStatement, type OwnerStatementData } from '../../components/owner/data';
 import { AreaSkeleton, LoadError, PageHeader, Panel, Segmented, ledgerMoney, money } from '../../components/owner/kit';
@@ -136,7 +136,7 @@ function Filters({ d, period, propertyId, onChange, fetching }: { d: OwnerStatem
 
 function PdfButton({ period, propertyId, label }: { period: string; propertyId: string | null; label: string }) {
   const pdf = useMutation({
-    mutationFn: () => getOwnerStatementPdf({ period, propertyId }),
+    mutationFn: () => getOwnerStatementPdf({ data: { period, propertyId } }),
   });
   const download = () => {
     // Open the tab while we still have the click, then point it at the file — otherwise browsers block it.

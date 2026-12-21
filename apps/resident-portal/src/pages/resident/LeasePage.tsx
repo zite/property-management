@@ -2,10 +2,13 @@ import { useMutation } from '@tanstack/react-query';
 import { ArrowRight, CalendarCheck, CheckCircle2, ChevronDown, Circle, ClipboardCheck, Download, FileSignature, KeyRound, PartyPopper, PenLine, Receipt, Sparkles, Truck, Users } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from '@/lib/router';
 import remarkGfm from 'remark-gfm';
 import { toast } from 'sonner';
-import { acknowledgeInspection, respondToRenewal, signLease, submitNotice } from 'zitejs/api';
+import { acknowledgeInspection } from '../../functions/acknowledgeInspection.functions';
+import { respondToRenewal } from '../../functions/respondToRenewal.functions';
+import { signLease } from '../../functions/signLease.functions';
+import { submitNotice } from '../../functions/submitNotice.functions';
 import { cn } from '@project/components/lib/utils';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@project/components/ui/dialog';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
@@ -233,7 +236,7 @@ function SigningPanel({ d, leaseId, currency }: { d: ResidentLeaseDetail; leaseI
   const signers = d.household.filter(h => h.signer);
 
   const sign = useMutation({
-    mutationFn: () => signLease({ leaseId, typedName: name.trim(), consent: true }),
+    mutationFn: () => signLease({ data: { leaseId, typedName: name.trim(), consent: true } }),
     onSuccess: res => {
       toast.success(res.allSigned ? 'Signed. Everyone has signed — the office will countersign next.' : 'Signed. We’ll let you know when everyone else has signed.');
       void refresh();
@@ -329,7 +332,7 @@ function RenewalPanel({ d, leaseId, currency }: { d: ResidentLeaseDetail; leaseI
   const left = daysUntil(r.expiresOn);
 
   const respond = useMutation({
-    mutationFn: (v: { decision: 'accept' | 'decline'; note: string }) => respondToRenewal({ leaseId, decision: v.decision, note: v.note }),
+    mutationFn: (v: { decision: 'accept' | 'decline'; note: string }) => respondToRenewal({ data: { leaseId, decision: v.decision, note: v.note } }),
     onSuccess: res => {
       setDialog(null);
       toast.success(res.decision === 'accept' ? 'Renewal accepted. Your lease has been extended.' : 'Thanks for letting us know. The office has been told.');
@@ -537,7 +540,7 @@ function NoticeDialog({ open, onOpenChange, d, leaseId }: { open: boolean; onOpe
   const [problem, setProblem] = useState<string | null>(null);
 
   const submit = useMutation({
-    mutationFn: () => submitNotice({ leaseId, moveOutDate: date, reason: reason === 'Other' ? other.trim() || 'Other' : reason, forwardingAddress: address.trim() }),
+    mutationFn: () => submitNotice({ data: { leaseId, moveOutDate: date, reason: reason === 'Other' ? other.trim() || 'Other' : reason, forwardingAddress: address.trim() } }),
     onSuccess: () => void refresh(),
     onError: e => setProblem(errorMessage(e, "Your notice wasn't sent. Try again.")),
   });
@@ -636,7 +639,7 @@ function InspectionList({ d, leaseId }: { d: ResidentLeaseDetail; leaseId: strin
   const refresh = useRefreshResident();
   const [pending, setPending] = useState<string | null>(null);
   const ack = useMutation({
-    mutationFn: (inspectionId: string) => acknowledgeInspection({ leaseId, inspectionId }),
+    mutationFn: (inspectionId: string) => acknowledgeInspection({ data: { leaseId, inspectionId } }),
     onMutate: id => setPending(id),
     onSuccess: () => {
       toast.success('Thanks — the office can see you’ve reviewed the report.');

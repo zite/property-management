@@ -1,9 +1,9 @@
 import { useMutation } from '@tanstack/react-query';
 import { ArrowLeft, ArrowRight, Check, DoorOpen, PawPrint, Phone, Siren } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router';
 import { toast } from 'sonner';
-import { createMaintenanceRequest } from 'zitejs/api';
+import { createMaintenanceRequest } from '../../functions/createMaintenanceRequest.functions';
 import { cn } from '@project/components/lib/utils';
 import { CategoryGlyph, LoadError, ResidentSkeleton } from '../../components/resident/bits';
 import { LeaseSwitcher, ResidentHeader } from '../../components/resident/ResidentHeader';
@@ -76,7 +76,7 @@ export default function NewRequestPage() {
 
   const create = useMutation({
     mutationFn: () =>
-      createMaintenanceRequest({
+      createMaintenanceRequest({ data: {
         leaseId,
         category: category!,
         priority,
@@ -86,7 +86,7 @@ export default function NewRequestPage() {
         permissionToEnter: Boolean(permission),
         entryNotes: entryNotes.trim(),
         pets: hasPets ? pets.trim() || 'Yes' : '',
-      }),
+      } }),
     onSuccess: res => {
       void refresh();
       toast.success(`Request ${res.ref} sent. We’ll let you know when it’s scheduled.`);

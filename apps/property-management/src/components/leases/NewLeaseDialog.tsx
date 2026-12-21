@@ -1,9 +1,10 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, Building2, Plus, Receipt, Search, UserPlus, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router';
 import { toast } from 'sonner';
-import { createLeaseStaff, getResident, type CreateLeaseStaffOutputType } from 'zitejs/api';
+import { createLeaseStaff, type CreateLeaseStaffOutputType } from '../../functions/createLeaseStaff.functions';
+import { getResident } from '../../functions/getResident.functions';
 import { cn } from '@project/components/lib/utils';
 import { LEASE_TENANT_ROLES } from '@project/shared/constants';
 import { addDays as addDayStr, addPeriods, periodOf, periodStart, prorateToMonthEnd } from '@project/shared/dates';
@@ -106,7 +107,7 @@ export default function NewLeaseDialog({ open, onOpenChange, defaults = {} }: Cr
 
   // A tenant passed by id without a name: look the name up.
   const nameless = people.find(p => p.tenantId && !p.name);
-  const { data: namedTenant } = useQuery({ queryKey: ['residents', 'detail', nameless?.tenantId], queryFn: () => getResident({ id: nameless!.tenantId! }), enabled: open && Boolean(nameless) });
+  const { data: namedTenant } = useQuery({ queryKey: ['residents', 'detail', nameless?.tenantId], queryFn: () => getResident({ data: { id: nameless!.tenantId! } }), enabled: open && Boolean(nameless) });
   useEffect(() => {
     if (namedTenant) setPeople(ps => ps.map(p => (p.tenantId === namedTenant.tenant.id && !p.name ? { ...p, name: namedTenant.tenant.name, email: namedTenant.tenant.email, phone: namedTenant.tenant.phone } : p)));
   }, [namedTenant]);
@@ -135,7 +136,7 @@ export default function NewLeaseDialog({ open, onOpenChange, defaults = {} }: Cr
     if (!open || !unitId || !start) return;
     const endForCheck = leaseType === 'Month-to-month' ? null : end;
     const t = window.setTimeout(() => {
-      createLeaseStaff({ action: 'check', unitId, startDate: start, endDate: endForCheck })
+      createLeaseStaff({ data: { action: 'check', unitId, startDate: start, endDate: endForCheck } })
         .then(res => 'conflicts' in res && setConflicts(res.conflicts ?? []))
         .catch(() => undefined);
     }, 300);
@@ -187,7 +188,7 @@ export default function NewLeaseDialog({ open, onOpenChange, defaults = {} }: Cr
     if (Object.keys(e).length) return;
     setPending(true);
     try {
-      const res = await createLeaseStaff({
+      const res = await createLeaseStaff({ data: {
         action: 'create',
         unitId: unitId!,
         leaseType,
@@ -201,7 +202,7 @@ export default function NewLeaseDialog({ open, onOpenChange, defaults = {} }: Cr
         next,
         sendWelcome: next === 'activate' ? welcome : undefined,
         applicationId: str(defaults.applicationId),
-      });
+      } });
       if (!('id' in res)) throw new Error('The lease wasn’t created.');
       afterLeaseChange(qc, { money: next === 'activate' });
       const title = next === 'draft' ? `${res.ref} saved as a draft` : next === 'send' ? `${res.ref} sent for signature` : `${res.ref} is active`;

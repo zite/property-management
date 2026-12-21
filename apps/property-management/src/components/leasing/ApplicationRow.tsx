@@ -1,6 +1,6 @@
 import { Ban, CalendarDays, CircleCheck, Copy, KeyRound, Link2, MessageSquare, RotateCcw, SquareArrowOutUpRight, Undo2, UserRoundCheck, Users } from 'lucide-react';
 import { memo, type MouseEvent, type ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router';
 import { cn } from '@project/components/lib/utils';
 import { ContextMenuItem, ContextMenuSeparator, ContextMenuShortcut, ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger } from '@project/components/ui/context-menu';
 import { applicationRef, leaseRef } from '@project/shared/leases';

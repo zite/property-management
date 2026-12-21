@@ -1,11 +1,16 @@
 import { keepPreviousData, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import { toast } from 'sonner';
-import {
-  getOwner, getOwnerStatementStaff, getProperty, getPropertyFinancials, getUnit, listOwners, listOwnerTransactions, listProperties, listPropertyLeases, updateUnits,
-  type GetOwnerOutputType, type GetOwnerStatementStaffOutputType, type GetPropertyFinancialsOutputType, type GetPropertyOutputType, type GetUnitOutputType,
-  type ListOwnersOutputType, type ListOwnerTransactionsOutputType, type ListPropertiesOutputType, type ListPropertyLeasesOutputType,
-} from 'zitejs/api';
+import { getOwner, type GetOwnerOutputType } from '../../functions/getOwner.functions';
+import { getOwnerStatementStaff, type GetOwnerStatementStaffOutputType } from '../../functions/getOwnerStatementStaff.functions';
+import { getProperty, type GetPropertyOutputType } from '../../functions/getProperty.functions';
+import { getPropertyFinancials, type GetPropertyFinancialsOutputType } from '../../functions/getPropertyFinancials.functions';
+import { getUnit, type GetUnitOutputType } from '../../functions/getUnit.functions';
+import { listOwners, type ListOwnersOutputType } from '../../functions/listOwners.functions';
+import { listOwnerTransactions, type ListOwnerTransactionsOutputType } from '../../functions/listOwnerTransactions.functions';
+import { listProperties, type ListPropertiesOutputType } from '../../functions/listProperties.functions';
+import { listPropertyLeases, type ListPropertyLeasesOutputType } from '../../functions/listPropertyLeases.functions';
+import { updateUnits } from '../../functions/updateUnits.functions';
 import { COLORS, type UnitReadiness } from '@project/shared/constants';
 import type { Tone } from '@project/shared/tone';
 import { errorMessage } from '../../lib/errors';
@@ -44,39 +49,39 @@ export const pk = {
 };
 
 export function usePropertyStats() {
-  return useQuery({ queryKey: pk.propertyStats, queryFn: () => listProperties({}), staleTime: 30_000, placeholderData: keepPreviousData });
+  return useQuery({ queryKey: pk.propertyStats, queryFn: () => listProperties({ data: {} }), staleTime: 30_000, placeholderData: keepPreviousData });
 }
 
 export function useProperty(id: string | null | undefined) {
-  return useQuery({ queryKey: pk.property(id ?? ''), queryFn: () => getProperty({ id: id! }), enabled: Boolean(id), retry: retryUnlessNotFound, staleTime: 15_000 });
+  return useQuery({ queryKey: pk.property(id ?? ''), queryFn: () => getProperty({ data: { id: id! } }), enabled: Boolean(id), retry: retryUnlessNotFound, staleTime: 15_000 });
 }
 
 export function usePropertyLeases(id: string | null | undefined, enabled = true) {
-  return useQuery({ queryKey: pk.propertyLeases(id ?? ''), queryFn: () => listPropertyLeases({ propertyId: id! }), enabled: Boolean(id) && enabled, staleTime: 20_000 });
+  return useQuery({ queryKey: pk.propertyLeases(id ?? ''), queryFn: () => listPropertyLeases({ data: { propertyId: id! } }), enabled: Boolean(id) && enabled, staleTime: 20_000 });
 }
 
 export function usePropertyFinancials(id: string, enabled = true) {
-  return useQuery({ queryKey: pk.financials(id), queryFn: () => getPropertyFinancials({ propertyId: id, months: 12 }), enabled, staleTime: 60_000 });
+  return useQuery({ queryKey: pk.financials(id), queryFn: () => getPropertyFinancials({ data: { propertyId: id, months: 12 } }), enabled, staleTime: 60_000 });
 }
 
 export function useUnitDetail(id: string | null | undefined) {
-  return useQuery({ queryKey: pk.unit(id ?? ''), queryFn: () => getUnit({ id: id! }), enabled: Boolean(id), retry: retryUnlessNotFound, staleTime: 15_000 });
+  return useQuery({ queryKey: pk.unit(id ?? ''), queryFn: () => getUnit({ data: { id: id! } }), enabled: Boolean(id), retry: retryUnlessNotFound, staleTime: 15_000 });
 }
 
 export function useOwners(enabled = true) {
-  return useQuery({ queryKey: pk.owners, queryFn: () => listOwners({}), enabled, staleTime: 30_000, placeholderData: keepPreviousData });
+  return useQuery({ queryKey: pk.owners, queryFn: () => listOwners({ data: {} }), enabled, staleTime: 30_000, placeholderData: keepPreviousData });
 }
 
 export function useOwner(id: string | null | undefined) {
-  return useQuery({ queryKey: pk.owner(id ?? ''), queryFn: () => getOwner({ id: id! }), enabled: Boolean(id), retry: retryUnlessNotFound, staleTime: 15_000 });
+  return useQuery({ queryKey: pk.owner(id ?? ''), queryFn: () => getOwner({ data: { id: id! } }), enabled: Boolean(id), retry: retryUnlessNotFound, staleTime: 15_000 });
 }
 
 export function useOwnerStatement(ownerId: string, period: string, enabled = true) {
-  return useQuery({ queryKey: pk.statement(ownerId, period), queryFn: () => getOwnerStatementStaff({ ownerId, period }), enabled, staleTime: 60_000, placeholderData: keepPreviousData });
+  return useQuery({ queryKey: pk.statement(ownerId, period), queryFn: () => getOwnerStatementStaff({ data: { ownerId, period } }), enabled, staleTime: 60_000, placeholderData: keepPreviousData });
 }
 
 export function useOwnerTransactions(ownerId: string, enabled = true) {
-  return useQuery({ queryKey: pk.ownerTransactions(ownerId), queryFn: () => listOwnerTransactions({ ownerId }), enabled, staleTime: 30_000 });
+  return useQuery({ queryKey: pk.ownerTransactions(ownerId), queryFn: () => listOwnerTransactions({ data: { ownerId } }), enabled, staleTime: 30_000 });
 }
 
 /** Everything a property, unit or owner write can change. */
@@ -139,7 +144,7 @@ export function useUnitActions() {
       qc.setQueryData<Bootstrap>(qk.bootstrap, old => (old ? { ...old, units: old.units.map(u => (ids.has(u.id) ? { ...u, ...patch } : u)) } : old));
       qc.setQueriesData<UnitDetail>({ queryKey: [...qk.units, 'detail'] }, old => (old && ids.has(old.unit.id) ? { ...old, unit: { ...old.unit, ...patch } } : old));
       try {
-        await updateUnits({ ids: [...ids], patch });
+        await updateUnits({ data: { ids: [...ids], patch } });
         refreshSoon(qc, targets.length > 1 ? 300 : 1200);
         if (opts.toast !== false && (opts.toast || targets.length > 1)) toast.success(opts.toast || `Updated ${targets.length} units`);
       } catch (e) {

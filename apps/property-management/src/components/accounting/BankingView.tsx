@@ -1,6 +1,6 @@
 import { ArrowLeftRight, CheckCircle2, ChevronRight, Landmark, Receipt, Scale } from 'lucide-react';
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router';
 import { errorMessage } from '../../lib/errors';
 import { fullDate, plural } from '../../lib/format';
 import { useWorkspace } from '../../lib/workspace';

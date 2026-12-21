@@ -2,7 +2,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, Building2, CheckCircle2, Landmark } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { postOwnerFunds, runManagementFees } from 'zitejs/api';
+import { postOwnerFunds } from '../../functions/postOwnerFunds.functions';
+import { runManagementFees } from '../../functions/runManagementFees.functions';
 import { cn } from '@project/components/lib/utils';
 import { PAYMENT_METHODS, type PaymentMethod } from '@project/shared/constants';
 import { formatMoney, fromCents, toCents } from '@project/shared/money';
@@ -74,7 +75,7 @@ export function OwnerMoneyDialog({ target, onOpenChange }: { target: OwnerMoneyT
     if (Object.keys(next).length) return;
     setPending(true);
     try {
-      await postOwnerFunds({ action: direction, propertyId: propertyId!, amount: amount!, date, paymentMethod: method, reference: reference.trim() || undefined, bankAccountId: bankAccountId ?? undefined, description: description.trim() || undefined });
+      await postOwnerFunds({ data: { action: direction, propertyId: propertyId!, amount: amount!, date, paymentMethod: method, reference: reference.trim() || undefined, bankAccountId: bankAccountId ?? undefined, description: description.trim() || undefined } });
       afterPosting(qc);
       toast.success(direction === 'distribution' ? `Distributed ${ws.money(amount!)} to ${owner?.name ?? 'the owner'}` : `Recorded ${ws.money(amount!)} from ${owner?.name ?? 'the owner'}`, { description: property?.name });
       onOpenChange(false);
@@ -179,7 +180,7 @@ export function DistributionRunDialog({ open, onOpenChange }: { open: boolean; o
     if (overCash.length) return setFormError(`${overCash[0].name} only has ${ws.money(overCash[0].cash)} in cash.`);
     setPending(true);
     try {
-      const res = await postOwnerFunds({ action: 'run', date, paymentMethod: method, description: description.trim() || undefined, items: chosen.map(r => ({ propertyId: r.propertyId, amount: amounts[r.propertyId]! })) });
+      const res = await postOwnerFunds({ data: { action: 'run', date, paymentMethod: method, description: description.trim() || undefined, items: chosen.map(r => ({ propertyId: r.propertyId, amount: amounts[r.propertyId]! })) } });
       afterPosting(qc);
       if (res.failed.length) toast.error(`${plural(res.failed.length, 'distribution')} didn’t post`, { description: res.failed.map(f => `${f.name}: ${f.message}`).join(' ') });
       if (res.posted.length) toast.success(`Distributed ${ws.money(res.total)} across ${plural(res.posted.length, 'property', 'properties')}`);
@@ -304,7 +305,7 @@ export function ManagementFeesDialog({ open, onOpenChange }: { open: boolean; on
     if (date < firstAfter) return setFormError('Date the fees after the month they’re for.');
     setPending(true);
     try {
-      const res = await runManagementFees({ action: 'post', period, date });
+      const res = await runManagementFees({ data: { action: 'post', period, date } });
       afterPosting(qc);
       void qc.invalidateQueries({ queryKey: ['accounting', 'fees'] });
       if (res.posted.length) toast.success(`Posted ${plural(res.posted.length, 'management fee')} for ${res.label}`, { description: `${ws.money(res.total ?? 0)}${res.skipped ? ` · ${plural(res.skipped, 'property', 'properties')} already posted` : ''}` });

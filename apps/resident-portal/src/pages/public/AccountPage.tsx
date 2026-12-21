@@ -1,9 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, ClipboardList, LogOut, Mail, Phone, Search, UserRound } from 'lucide-react';
 import { useEffect, useId, useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router';
 import { toast } from 'sonner';
-import { getAccountProfile, updateAccountProfile, type GetAccountProfileOutputType } from 'zitejs/api';
+import { getAccountProfile, type GetAccountProfileOutputType } from '../../functions/getAccountProfile.functions';
+import { updateAccountProfile } from '../../functions/updateAccountProfile.functions';
 import { formatPhone } from '../../components/apply/fields';
 import { areasFor } from '../../components/Layout';
 import { SignInPrompt } from '../../components/SignInPrompt';
@@ -22,7 +23,7 @@ export default function AccountPage() {
   const { user, isLoading, signOut } = useSession();
   const me = useMe();
   const qc = useQueryClient();
-  const profile = useQuery({ queryKey: profileKey, queryFn: () => getAccountProfile({}), enabled: Boolean(user), staleTime: 30_000, retry });
+  const profile = useQuery({ queryKey: profileKey, queryFn: () => getAccountProfile({ data: {} }), enabled: Boolean(user), staleTime: 30_000, retry });
 
   if (isLoading) return <AccountSkeleton />;
   if (!user) return <SignInPrompt title="Sign in to your account" body="Sign in with your email to see your portals and contact details." hashPath="/account" />;
@@ -164,7 +165,7 @@ function PhoneForm({ profile }: { profile: GetAccountProfileOutputType }) {
   useEffect(() => setPhone(saved), [saved]);
 
   const save = useMutation({
-    mutationFn: (value: string) => updateAccountProfile({ phone: value }),
+    mutationFn: (value: string) => updateAccountProfile({ data: { phone: value } }),
     onSuccess: res => {
       qc.setQueryData<GetAccountProfileOutputType>(profileKey, prev => (prev?.resident ? { ...prev, resident: { ...prev.resident, phone: res.phone } } : prev));
       void qc.invalidateQueries({ queryKey: qk.resident });

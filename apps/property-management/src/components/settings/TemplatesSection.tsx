@@ -1,9 +1,10 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, ChevronLeft, ChevronRight, Loader2, Mail, Plus, RotateCcw, Send, Trash2 } from 'lucide-react';
 import { useMemo, useRef, useState, type ReactNode } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from '@/lib/router';
 import { toast } from 'sonner';
-import { saveEmailTemplate, sendTemplateTest } from 'zitejs/api';
+import { saveEmailTemplate } from '../../functions/saveEmailTemplate.functions';
+import { sendTemplateTest } from '../../functions/sendTemplateTest.functions';
 import { cn } from '@project/components/lib/utils';
 import { Switch } from '@project/components/ui/switch';
 import { TEMPLATE_AUDIENCES, type TemplateAudience, type TemplateTrigger } from '@project/shared/constants';
@@ -81,7 +82,7 @@ function useToggle() {
     const prev = qc.getQueryData<{ templates: EmailTemplate[] }>(sk.templates);
     qc.setQueryData<{ templates: EmailTemplate[] }>(sk.templates, old => (old ? { templates: old.templates.map(x => (x.id === t.id ? { ...x, enabled } : x)) } : old));
     try {
-      await saveEmailTemplate({ action: 'toggle', id: t.id, enabled });
+      await saveEmailTemplate({ data: { action: 'toggle', id: t.id, enabled } });
       invalidate(qc, 'bootstrap');
       toast.success(`${t.name} ${enabled ? 'switched on' : 'switched off'}`);
     } catch (e) {
@@ -174,7 +175,7 @@ function NewTemplateDialog({ open, onOpenChange }: { open: boolean; onOpenChange
     if (!name.trim()) return setError('Name the template.');
     setPending(true);
     try {
-      const res = await saveEmailTemplate({ action: 'create', name: name.trim(), audience, subject: name.trim(), body: 'Hi {{recipient_first_name}},\n\n\n\n{{organization_name}}' });
+      const res = await saveEmailTemplate({ data: { action: 'create', name: name.trim(), audience, subject: name.trim(), body: 'Hi {{recipient_first_name}},\n\n\n\n{{organization_name}}' } });
       await qc.invalidateQueries({ queryKey: sk.templates });
       invalidate(qc, 'bootstrap');
       onOpenChange(false);
@@ -258,14 +259,14 @@ function TemplateEditor({ template: t, org }: { template: EmailTemplate; org: Or
     setPending(true);
     try {
       const c = form.changed;
-      await saveEmailTemplate({
+      await saveEmailTemplate({ data: {
         action: 'update',
         id: t.id,
         ...(c.name !== undefined ? { name: d.name.trim() } : {}),
         ...(c.subject !== undefined ? { subject: d.subject.trim() } : {}),
         ...(c.body !== undefined ? { body: d.body } : {}),
         ...(manual && c.audience !== undefined ? { audience: d.audience as TemplateAudience } : {}),
-      });
+      } });
       qc.setQueryData<{ templates: EmailTemplate[] }>(sk.templates, old => (old ? { templates: old.templates.map(x => (x.id === t.id ? { ...x, name: d.name.trim(), subject: d.subject.trim(), body: d.body, audience: d.audience } : x)) } : old));
       form.commit();
       setShowErrors(false);
@@ -285,7 +286,7 @@ function TemplateEditor({ template: t, org }: { template: EmailTemplate; org: Or
     }
     setTesting(true);
     try {
-      const res = await sendTemplateTest({ subject: d.subject, body: d.body });
+      const res = await sendTemplateTest({ data: { subject: d.subject, body: d.body } });
       toast.success(`Test sent to ${res.to}`, { description: form.dirty ? 'It uses your unsaved changes.' : undefined });
     } catch (e) {
       toast.error(errorMessage(e, 'The test email didn’t send. Try again.'));
@@ -304,7 +305,7 @@ function TemplateEditor({ template: t, org }: { template: EmailTemplate; org: Or
     const ok = await app.confirm({ title: `Delete “${t.name}”?`, description: 'Your team won’t be able to pick it when writing messages. Messages already sent aren’t affected.', confirmLabel: 'Delete template', destructive: true });
     if (!ok) return;
     try {
-      await saveEmailTemplate({ action: 'delete', id: t.id });
+      await saveEmailTemplate({ data: { action: 'delete', id: t.id } });
       form.discard();
       qc.setQueryData<{ templates: EmailTemplate[] }>(sk.templates, old => (old ? { templates: old.templates.filter(x => x.id !== t.id) } : old));
       invalidate(qc, 'settings', 'bootstrap');

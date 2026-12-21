@@ -1,4 +1,4 @@
-import { ZiteError } from 'zitejs/backend';
+import { ZiteError } from 'zitejs/start';
 import { zite } from 'zitejs/db';
 import { maxDay, minDay, periodEnd, periodLabel, periodsBetween, periodStart } from '@project/shared/dates';
 import { fromCents, toCents } from '@project/shared/money';

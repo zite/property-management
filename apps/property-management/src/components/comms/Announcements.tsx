@@ -1,9 +1,10 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { CalendarClock, CalendarX2, CheckCircle2, CircleDashed, Link2, Mail, MessageSquare, Pencil, Pin, RotateCcw, Send, Trash2, TriangleAlert, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router';
 import { toast } from 'sonner';
-import { saveAnnouncement, sendAnnouncement } from 'zitejs/api';
+import { saveAnnouncement } from '../../functions/saveAnnouncement.functions';
+import { sendAnnouncement } from '../../functions/sendAnnouncement.functions';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@project/components/ui/sheet';
 import { cn } from '@project/components/lib/utils';
 import { useAppActions } from '../../lib/app-actions';
@@ -187,7 +188,7 @@ function AnnouncementBody({ detail, onClose }: { detail: AnnouncementDetail; onC
   const unschedule = () =>
     run('unschedule', async () => {
       try {
-        await saveAnnouncement({ action: 'unschedule', id: a.id });
+        await saveAnnouncement({ data: { action: 'unschedule', id: a.id } });
         refresh();
         toast.success('Schedule canceled — it’s a draft again');
       } catch (e) {
@@ -200,7 +201,7 @@ function AnnouncementBody({ detail, onClose }: { detail: AnnouncementDetail; onC
       const ok = await app.confirm({ title: `Delete “${labelTags(a.title)}”?`, description: a.state === 'Scheduled' ? 'The draft is deleted and won’t be sent.' : 'The draft is deleted. Nothing was sent, so nobody is affected.', confirmLabel: 'Delete draft', destructive: true });
       if (!ok) return;
       try {
-        await saveAnnouncement({ action: 'delete', id: a.id });
+        await saveAnnouncement({ data: { action: 'delete', id: a.id } });
         refresh();
         onClose();
         toast.success('Draft deleted');
@@ -216,7 +217,7 @@ function AnnouncementBody({ detail, onClose }: { detail: AnnouncementDetail; onC
         let still = 0;
         let noEmail = 0;
         for (let i = 0; i < 50; i++) {
-          const r = await sendAnnouncement({ mode: 'retryFailed', id: a.id });
+          const r = await sendAnnouncement({ data: { mode: 'retryFailed', id: a.id } });
           fixed += r.sent;
           still += r.failed;
           noEmail += r.portalOnly;
@@ -234,7 +235,7 @@ function AnnouncementBody({ detail, onClose }: { detail: AnnouncementDetail; onC
   const pin = (day: string | null) =>
     run('pin', async () => {
       try {
-        await saveAnnouncement({ action: 'pin', id: a.id, pinnedUntil: day });
+        await saveAnnouncement({ data: { action: 'pin', id: a.id, pinnedUntil: day } });
         refresh();
         toast.success(day ? `Pinned in the resident portal until ${shortDate(day)}` : 'Unpinned');
       } catch (e) {

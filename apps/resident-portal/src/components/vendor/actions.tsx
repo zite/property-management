@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { CalendarClock, CheckCircle2, PauseCircle, Play } from 'lucide-react';
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
-import { submitVendorInvoice } from 'zitejs/api';
+import { submitVendorInvoice } from '../../functions/submitVendorInvoice.functions';
 import { cn } from '@project/components/lib/utils';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@project/components/ui/dialog';
 import { errorMessage } from '../../lib/errors';
@@ -287,7 +287,7 @@ export function InvoiceDialog({ job, open, onOpenChange }: { job: Pick<VendorRow
   }, [open]);
 
   const send = useMutation({
-    mutationFn: submitVendorInvoice,
+    mutationFn: (data: Parameters<typeof submitVendorInvoice>[0]['data']) => submitVendorInvoice({ data }),
     onSuccess: doc => {
       qc.setQueryData<VendorWorkOrderDetail>(vendorKeys.workOrder(job.number), old => (old ? { ...old, invoices: [doc, ...old.invoices] } : old));
       qc.invalidateQueries({ queryKey: vendorKeys.workOrder(job.number) });

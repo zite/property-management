@@ -1,6 +1,6 @@
 import { Banknote, Download, Globe, Link2, Mail, Pencil, Plus, SquareArrowOutUpRight, UserRound, Users } from 'lucide-react';
 import { memo, useCallback, useMemo, type MouseEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router';
 import { ContextMenuItem, ContextMenuSeparator, ContextMenuShortcut } from '@project/components/ui/context-menu';
 import { DropdownMenuItem } from '@project/components/ui/dropdown-menu';
 import { cn } from '@project/components/lib/utils';

@@ -1,5 +1,5 @@
 import { ArrowRight, Banknote, Building2, ChevronRight, ShieldCheck, Wrench } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router';
 import { cn } from '@project/components/lib/utils';
 import { CashFlowChart } from '../../components/owner/CashFlowChart';
 import { useOwnerOverview, type OwnerOverview } from '../../components/owner/data';

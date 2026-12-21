@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { getPortal, getPortalMe, type GetPortalMeOutputType, type GetPortalOutputType } from 'zitejs/api';
+import { getPortal, type GetPortalOutputType } from '../functions/getPortal.functions';
+import { getPortalMe, type GetPortalMeOutputType } from '../functions/getPortalMe.functions';
 import { useSession } from './auth';
 import { errorStatus } from './errors';
 
@@ -37,12 +38,12 @@ export const retry = (count: number, e: unknown) => {
 export const isDemoPreview = () => typeof window !== 'undefined' && Boolean((window as { __ziteDemo?: unknown }).__ziteDemo);
 
 export function usePortal() {
-  return useQuery({ queryKey: qk.portal, queryFn: () => getPortal({}), staleTime: 5 * 60_000, retry });
+  return useQuery({ queryKey: qk.portal, queryFn: () => getPortal({ data: {} }), staleTime: 5 * 60_000, retry });
 }
 
 export function useMe() {
   const { user } = useSession();
-  return useQuery({ queryKey: qk.me, queryFn: () => getPortalMe({}), enabled: Boolean(user), staleTime: 20_000, retry });
+  return useQuery({ queryKey: qk.me, queryFn: () => getPortalMe({ data: {} }), enabled: Boolean(user), staleTime: 20_000, retry });
 }
 
 /** The lease the resident area shows: the one chosen in the switcher, else the current one. */

@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, Building2, Landmark, Plus, Receipt, Wrench, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { postBankActivity } from 'zitejs/api';
+import { postBankActivity } from '../../functions/postBankActivity.functions';
 import { PAYMENT_METHODS, type PaymentMethod } from '@project/shared/constants';
 import { fromCents, toCents } from '@project/shared/money';
 import { errorMessage } from '../../lib/errors';
@@ -60,7 +60,7 @@ export function TransferDialog({ open, onOpenChange, defaults = {} }: { open: bo
     if (Object.keys(next).length) return;
     setPending(true);
     try {
-      const res = await postBankActivity({ action: 'transfer', fromBankId: fromBankId!, toBankId: toBankId!, propertyId: propertyId!, amount: amount!, date, description: description.trim() || undefined, reference: reference.trim() || undefined });
+      const res = await postBankActivity({ data: { action: 'transfer', fromBankId: fromBankId!, toBankId: toBankId!, propertyId: propertyId!, amount: amount!, date, description: description.trim() || undefined, reference: reference.trim() || undefined } });
       afterPosting(qc);
       toast.success(`Transferred ${ws.money(amount!)}`, { description: `#${res.number} · ${ws.accountById.get(fromBankId!)?.name} → ${ws.accountById.get(toBankId!)?.name}` });
       onOpenChange(false);
@@ -170,11 +170,11 @@ export function ExpenseDialog({ open, onOpenChange, defaults = {} }: { open: boo
     if (Object.keys(next).length) return;
     setPending(true);
     try {
-      const res = await postBankActivity({
+      const res = await postBankActivity({ data: {
         action: 'expense', propertyId: propertyId!, unitId: unitId ?? undefined, vendorId: vendorId ?? undefined, bankAccountId: bankAccountId ?? undefined, paymentMethod: method, date,
         reference: reference.trim() || undefined, description: description.trim() || undefined, attachmentUrl: attachmentUrl ?? undefined,
         lines: filled.map(l => ({ accountId: l.accountId!, amount: l.amount!, memo: l.memo.trim() || undefined })),
-      });
+      } });
       afterPosting(qc);
       toast.success(`Expense of ${ws.money(res.amount)} recorded`, { description: `#${res.number}${vendorId ? ` · ${ws.vendorById.get(vendorId)?.name}` : ''} · ${property?.name}` });
       onOpenChange(false);

@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, BookOpen, Building2, CheckCircle2, KeyRound, Plus, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { postJournal } from 'zitejs/api';
+import { postJournal } from '../../functions/postJournal.functions';
 import { cn } from '@project/components/lib/utils';
 import { fromCents, toCents } from '@project/shared/money';
 import { errorMessage } from '../../lib/errors';
@@ -66,10 +66,10 @@ export function JournalEntryDialog({ open, onOpenChange, onPosted }: { open: boo
     if (Object.keys(next).length) return;
     setPending(true);
     try {
-      const res = await postJournal({
+      const res = await postJournal({ data: {
         date, description: description.trim(), reference: reference.trim() || undefined,
         lines: used.map(l => ({ accountId: l.accountId!, debit: l.debit ?? undefined, credit: l.credit ?? undefined, propertyId: l.propertyId ?? undefined, leaseId: l.leaseId ?? undefined, memo: l.memo.trim() || undefined })),
-      });
+      } });
       afterPosting(qc);
       toast.success(`Journal entry #${res.number} posted`, { description: `${ws.money(res.amount)} · ${description.trim()}`, action: onPosted ? { label: 'Open', onClick: () => onPosted(res.id) } : undefined });
       onOpenChange(false);

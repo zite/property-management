@@ -1,9 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Archive, ArchiveRestore, Building2, FileText, Link2, MoreHorizontal, Pencil, Plus, UserRoundCog, Wrench } from 'lucide-react';
 import { useEffect, useMemo, type ReactNode } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from '@/lib/router';
 import { toast } from 'sonner';
-import { saveProperty } from 'zitejs/api';
+import { saveProperty } from '../functions/saveProperty.functions';
 import { cn } from '@project/components/lib/utils';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@project/components/ui/dropdown-menu';
 import { DetailLayout, InlineTabs } from '../components/detail/DetailLayout';
@@ -79,7 +79,7 @@ export function PropertyPage() {
     if (!data || !p) return;
     if (archived) {
       try {
-        await saveProperty({ action: 'unarchive', id });
+        await saveProperty({ data: { action: 'unarchive', id } });
         afterPortfolioWrite(qc);
         toast.success(`Restored ${p.name}`);
       } catch (e) {
@@ -97,9 +97,9 @@ export function PropertyPage() {
     const ok = await app.confirm({ title: `Archive ${p.name}?`, description: 'It leaves property lists, pickers and reports. Its units, past leases, documents and books are kept, and you can restore it any time.', confirmLabel: 'Archive property', destructive: true });
     if (!ok) return;
     try {
-      await saveProperty({ action: 'archive', id });
+      await saveProperty({ data: { action: 'archive', id } });
       afterPortfolioWrite(qc);
-      toast.success(`Archived ${p.name}`, { action: { label: 'Undo', onClick: () => void saveProperty({ action: 'unarchive', id }).then(() => afterPortfolioWrite(qc)) } });
+      toast.success(`Archived ${p.name}`, { action: { label: 'Undo', onClick: () => void saveProperty({ data: { action: 'unarchive', id } }).then(() => afterPortfolioWrite(qc)) } });
     } catch (e) {
       toast.error(errorMessage(e, 'Couldn’t archive the property'));
     }
@@ -232,7 +232,7 @@ function PropertyHero({ detail }: { detail: PropertyDetail }) {
   const setManager = async (managerId: string | null) => {
     if (managerId === p.managerId) return;
     try {
-      await saveProperty({ action: 'update', id: p.id, fields: { managerId } });
+      await saveProperty({ data: { action: 'update', id: p.id, fields: { managerId } } });
       afterPortfolioWrite(qc);
       toast.success(managerId ? `${ws.memberName(managerId)} now manages ${p.name}` : `${p.name} has no manager`);
     } catch (e) {

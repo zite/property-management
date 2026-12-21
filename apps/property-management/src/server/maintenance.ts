@@ -1,4 +1,4 @@
-import { ZiteError } from 'zitejs/backend';
+import { ZiteError } from 'zitejs/start';
 import { zite } from 'zitejs/db';
 import { generateFromSchedule } from '@project/shared/server/automation';
 import { SCHEDULE_MONTHS } from '@project/shared/constants';
@@ -115,7 +115,8 @@ export async function loadVendor(id: string, today: string, canSeeMoney: boolean
   return toVendor(rows[0], today, canSeeMoney);
 }
 
-export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+export { EMAIL_RE } from '../lib/patterns';
+import { EMAIL_RE } from '../lib/patterns';
 
 // ─── Places ─────────────────────────────────────────────────────────────────
 

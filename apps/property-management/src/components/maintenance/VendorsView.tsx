@@ -1,6 +1,6 @@
 import { FileSpreadsheet, FileText, Hammer, MessageSquare, Pencil, Plus, Power, ShieldAlert, SquareArrowOutUpRight, UserRoundCheck, Wrench } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState, type MouseEvent, type ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router';
 import { toast } from 'sonner';
 import { ContextMenuItem, ContextMenuSeparator, ContextMenuShortcut } from '@project/components/ui/context-menu';
 import { DropdownMenuItem } from '@project/components/ui/dropdown-menu';

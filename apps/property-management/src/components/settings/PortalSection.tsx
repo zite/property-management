@@ -1,6 +1,6 @@
 import { ArrowUpRight, CircleCheck, CircleSlash, Info } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router';
 import { cn } from '@project/components/lib/utils';
 import { TextArea, TextInput } from '../form/fields';
 import { CopyField, LogoMark, Note } from './controls';

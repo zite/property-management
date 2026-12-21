@@ -1,5 +1,5 @@
 import { Activity as ActivityIcon } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router';
 import { dateTime, timeAgo } from '../../lib/format';
 import { useWorkspace } from '../../lib/workspace';
 import { Avatar, MemberAvatar } from '../primitives/Avatar';

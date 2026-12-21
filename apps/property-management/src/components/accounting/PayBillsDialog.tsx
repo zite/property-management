@@ -1,9 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, Landmark } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router';
 import { toast } from 'sonner';
-import { payVendorBills } from 'zitejs/api';
+import { payVendorBills } from '../../functions/payVendorBills.functions';
 import { cn } from '@project/components/lib/utils';
 import { PAYMENT_METHODS, type PaymentMethod } from '@project/shared/constants';
 import { formatMoney, fromCents, toCents } from '@project/shared/money';
@@ -115,7 +115,7 @@ export function PayBillsDialog({ billIds, onOpenChange }: { billIds: string[] | 
     setPending(true);
     try {
       const refs = Object.fromEntries(Object.entries(references).filter(([, v]) => v.trim()).map(([k, v]) => [k, v.trim()]));
-      const res = await payVendorBills({ date, paymentMethod: method, bankAccountId: bankAccountId ?? undefined, memo: memo.trim() || undefined, references: refs, items: chosen.map(b => ({ billId: b.id, amount: amounts[b.id]! })) });
+      const res = await payVendorBills({ data: { date, paymentMethod: method, bankAccountId: bankAccountId ?? undefined, memo: memo.trim() || undefined, references: refs, items: chosen.map(b => ({ billId: b.id, amount: amounts[b.id]! })) } });
       afterPosting(qc);
       if (res.failed.length) {
         toast.error(`${plural(res.failed.length, 'vendor')} wasn’t paid`, { description: res.failed.map(f => `${f.vendorName}: ${f.message}`).join(' ') });

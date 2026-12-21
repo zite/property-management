@@ -1,5 +1,5 @@
 import { CalendarX2, CircleCheck, Copy, Link2, PanelRight, SquareArrowOutUpRight, UserRoundCheck, Wrench } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router';
 import {
   ContextMenuItem, ContextMenuSeparator, ContextMenuShortcut, ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger,
 } from '@project/components/ui/context-menu';

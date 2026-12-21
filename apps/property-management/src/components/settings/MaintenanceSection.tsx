@@ -1,5 +1,5 @@
 import { Phone } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router';
 import { Switch } from '@project/components/ui/switch';
 import { useWorkspace } from '../../lib/workspace';
 import { MoneyInput, NumberInput } from '../form/fields';

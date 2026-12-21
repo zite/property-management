@@ -1,9 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, ChevronRight, ClipboardList, MessageSquare, Search, Trash2 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router';
 import { toast } from 'sonner';
-import { withdrawApplication } from 'zitejs/api';
+import { withdrawApplication } from '../../functions/withdrawApplication.functions';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { ListingPhoto } from '../../components/homes/ListingPhoto';
 import { SignInPrompt } from '../../components/SignInPrompt';
@@ -62,7 +62,7 @@ function Applications({ items }: { items: MyApplication[] }) {
   const [deleting, setDeleting] = useState<MyApplication | null>(null);
   const { user } = useSession();
   const remove = useMutation({
-    mutationFn: (id: string) => withdrawApplication({ id, reason: '' }),
+    mutationFn: (id: string) => withdrawApplication({ data: { id, reason: '' } }),
     onMutate: async id => {
       await qc.cancelQueries({ queryKey: applicationKeys.list });
       const previous = qc.getQueryData<{ applications: MyApplication[] }>(applicationKeys.list);

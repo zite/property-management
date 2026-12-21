@@ -1,6 +1,6 @@
 import { ArrowLeft, Loader2, Mail, MailOpen, MessageSquare, PanelRight, Plus } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from '@/lib/router';
 import { cn } from '@project/components/lib/utils';
 import { workOrderRef } from '@project/shared/leases';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@project/components/ui/sheet';
@@ -182,7 +182,7 @@ export function MessagesPage() {
 function ThreadView({ threadKey, row, composerRef, onBack, onFocusList, panel, onTogglePanel, panelSheet, onPanelSheet, setRead }: {
   threadKey: string;
   row: ThreadRow | undefined;
-  composerRef: React.RefObject<ThreadComposerHandle>;
+  composerRef: React.RefObject<ThreadComposerHandle | null>;
   onBack: () => void;
   onFocusList: () => void;
   panel: boolean;

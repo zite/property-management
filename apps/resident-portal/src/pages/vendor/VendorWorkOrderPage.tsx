@@ -1,9 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { CalendarClock, Camera, CheckCircle2, DoorClosed, DoorOpen, ExternalLink, FileText, Hourglass, MapPin, MessagesSquare, Phone, Receipt, Siren } from 'lucide-react';
 import { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams } from '@/lib/router';
 import { toast } from 'sonner';
-import { addVendorWorkOrderMessage } from 'zitejs/api';
+import { addVendorWorkOrderMessage } from '../../functions/addVendorWorkOrderMessage.functions';
 import { cn } from '@project/components/lib/utils';
 import { Conversation } from '../../components/owner/Conversation';
 import { Thumb } from '../../components/owner/Thumb';
@@ -207,7 +207,7 @@ function Messages({ d }: { d: VendorWorkOrderDetail }) {
   const w = d.workOrder;
   const key = vendorKeys.workOrder(w.number);
   const send = useMutation({
-    mutationFn: (body: string) => addVendorWorkOrderMessage({ number: w.number, body }),
+    mutationFn: (body: string) => addVendorWorkOrderMessage({ data: { number: w.number, body } }),
     onMutate: async body => {
       await qc.cancelQueries({ queryKey: key });
       const prev = qc.getQueryData<VendorWorkOrderDetail>(key);

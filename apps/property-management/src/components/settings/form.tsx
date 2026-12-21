@@ -1,9 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { AlertCircle, Loader2, RotateCcw } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router';
 import { toast } from 'sonner';
-import { updateOrgSettings } from 'zitejs/api';
+import { updateOrgSettings } from '../../functions/updateOrgSettings.functions';
 import { cn } from '@project/components/lib/utils';
 import { useAppActions } from '../../lib/app-actions';
 import { errorMessage } from '../../lib/errors';
@@ -104,9 +104,9 @@ export function useUnsavedGuard({ key, label, dirty, draft, changed, discard }: 
       const a = (e.target as HTMLElement | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
       if (!a || a.target === '_blank' || a.hasAttribute('data-allow-leave')) return;
       const href = a.getAttribute('href') ?? '';
-      if (!href.startsWith('#/')) return;
-      const to = href.slice(1);
-      if (to === window.location.hash.slice(1)) return;
+      if (!href.startsWith('/')) return;
+      const to = href;
+      if (to === window.location.pathname + window.location.search) return;
       e.preventDefault();
       e.stopPropagation();
       void app.confirm(DISCARD).then(ok => {
@@ -126,7 +126,7 @@ export function useUnsavedGuard({ key, label, dirty, draft, changed, discard }: 
 
   // Left without a link (a keyboard shortcut): keep the changes for when they come back.
   useEffect(() => {
-    const here = window.location.hash.slice(1);
+    const here = window.location.pathname + window.location.search;
     return () => {
       const s = latest.current;
       if (!s.dirty || leaving.current) return;
@@ -321,7 +321,7 @@ export function OrgSettingsForm<K extends SettingsKey>({ section, fields, childr
     setPending(true);
     try {
       const patch = form.changed as SettingsDraft;
-      await updateOrgSettings({ patch: patch as never });
+      await updateOrgSettings({ data: { patch: patch as never } });
       qc.setQueryData<OrgSettingsData>(sk.org, old => (old ? { ...old, settings: { ...old.settings, ...(patch as Partial<OrgSettings>) } } : old));
       form.commit();
       invalidate(qc, 'bootstrap', 'settings');

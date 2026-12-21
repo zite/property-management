@@ -1,6 +1,6 @@
 import { PanelLeft } from 'lucide-react';
 import { useEffect, type ReactNode } from 'react';
-import { NavLink, useOutletContext } from 'react-router-dom';
+import { NavLink, useOutletContext } from '@/lib/router';
 import { cn } from '@project/components/lib/utils';
 import { IconButton, Tip } from '../primitives/bits';
 

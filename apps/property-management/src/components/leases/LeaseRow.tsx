@@ -1,6 +1,6 @@
 import { CornerDownLeft, HandCoins, Link2, LogOut, MessageSquare, Repeat, SquareArrowOutUpRight } from 'lucide-react';
 import { memo, type MouseEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router';
 import { ContextMenuItem, ContextMenuSeparator, ContextMenuShortcut } from '@project/components/ui/context-menu';
 import { cn } from '@project/components/lib/utils';
 import type { LeasePhase } from '@project/shared/constants';

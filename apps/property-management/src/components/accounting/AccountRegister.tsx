@@ -1,6 +1,6 @@
 import { ArrowLeftRight, BookOpen, Building2, CheckCircle2, Download, Landmark, Link2, Receipt, Scale } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from '@/lib/router';
 import { DropdownMenuItem } from '@project/components/ui/dropdown-menu';
 import { cn } from '@project/components/lib/utils';
 import { copyText } from '../../lib/clipboard';

@@ -1,9 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Keyboard, Laptop, Moon, Sun } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router';
 import { toast } from 'sonner';
-import { updateMyProfile } from 'zitejs/api';
+import { updateMyProfile } from '../../functions/updateMyProfile.functions';
 import { cn } from '@project/components/lib/utils';
 import { ROLE_DESCRIPTIONS } from '@project/shared/roles';
 import type { Role } from '@project/shared/constants';
@@ -45,7 +45,7 @@ export default function ProfileSection() {
     if (errorCount) return setShowErrors(true);
     setPending(true);
     try {
-      await updateMyProfile({ name: d.name.trim(), title: d.title.trim(), phone: d.phone.trim(), avatarUrl: d.avatarUrl });
+      await updateMyProfile({ data: { name: d.name.trim(), title: d.title.trim(), phone: d.phone.trim(), avatarUrl: d.avatarUrl } });
       form.commit();
       setShowErrors(false);
       await qc.invalidateQueries({ queryKey: ['bootstrap'] });

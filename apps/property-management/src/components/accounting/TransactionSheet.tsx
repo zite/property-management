@@ -1,6 +1,6 @@
 import { ArrowLeft, Ban, CheckCircle2, ExternalLink, FileText, Link2, Lock, X } from 'lucide-react';
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@project/components/ui/sheet';
 import { cn } from '@project/components/lib/utils';
 import { workOrderRef } from '@project/shared/leases';

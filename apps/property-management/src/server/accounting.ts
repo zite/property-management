@@ -1,5 +1,5 @@
-import { z } from 'zod';
-import { ZiteError } from 'zitejs/backend';
+import { z } from 'zod/v3';
+import { ZiteError } from 'zitejs/start';
 import { zite } from 'zitejs/db';
 import type { AccountSubtype, AccountType } from '@project/shared/constants';
 import type { Chart } from '@project/shared/server/accounts';

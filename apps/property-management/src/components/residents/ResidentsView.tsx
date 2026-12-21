@@ -1,6 +1,6 @@
 import { Building2, Download, MessageSquare, Plus, SquareArrowOutUpRight, UserRound, Users, Wallet, Wifi } from 'lucide-react';
 import { memo, useCallback, useEffect, useMemo, type MouseEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router';
 import { toast } from 'sonner';
 import { ContextMenuItem, ContextMenuSeparator, ContextMenuShortcut } from '@project/components/ui/context-menu';
 import { DropdownMenuItem } from '@project/components/ui/dropdown-menu';

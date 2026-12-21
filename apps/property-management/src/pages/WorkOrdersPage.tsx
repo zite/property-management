@@ -1,5 +1,5 @@
 import { Plus, Wrench } from 'lucide-react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from '@/lib/router';
 import { Kbd, Tip } from '../components/primitives/bits';
 import { PageHeader, useDocumentTitle } from '../components/shell/PageHeader';
 import type { WorkOrderFilters } from '../components/workOrders/data';

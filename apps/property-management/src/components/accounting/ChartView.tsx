@@ -1,9 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { BookOpen, CheckCircle2, Download, Landmark, Lock, Pencil, Plus, Power } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router';
 import { toast } from 'sonner';
-import { saveAccount } from 'zitejs/api';
+import { saveAccount } from '../../functions/saveAccount.functions';
 import { DropdownMenuItem } from '@project/components/ui/dropdown-menu';
 import { cn } from '@project/components/lib/utils';
 import type { AccountSubtype, AccountType } from '@project/shared/constants';
@@ -74,7 +74,7 @@ export function ChartView() {
   const setActive = async (a: ChartAccount, active: boolean) => {
     if (!active && !(await app.confirm({ title: `Deactivate ${a.number} ${a.name}?`, description: 'It keeps its history, but nothing new can be posted to it. You can reactivate it any time.', confirmLabel: 'Deactivate', destructive: true }))) return;
     try {
-      await saveAccount({ id: a.id, number: a.number, name: a.name, accountType: a.accountType as AccountType, subtype: (a.subtype || 'Other asset') as AccountSubtype, description: a.description, tenantCharge: a.tenantCharge, billExpense: a.billExpense, bankName: a.bankName, accountLast4: a.accountLast4, active });
+      await saveAccount({ data: { id: a.id, number: a.number, name: a.name, accountType: a.accountType as AccountType, subtype: (a.subtype || 'Other asset') as AccountSubtype, description: a.description, tenantCharge: a.tenantCharge, billExpense: a.billExpense, bankName: a.bankName, accountLast4: a.accountLast4, active } });
       invalidate(qc, 'bootstrap', 'accounting');
       toast.success(active ? `${a.name} reactivated` : `${a.name} deactivated`);
     } catch (e) {

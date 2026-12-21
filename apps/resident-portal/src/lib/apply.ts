@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { getMyApplication, listMyApplications, type GetMyApplicationOutputType, type ListMyApplicationsOutputType } from 'zitejs/api';
+import { getMyApplication, type GetMyApplicationOutputType } from '../functions/getMyApplication.functions';
+import { listMyApplications, type ListMyApplicationsOutputType } from '../functions/listMyApplications.functions';
 import type { Tone } from '@project/shared/tone';
 import { useSession } from './auth';
 import { retry } from './queries';
@@ -22,19 +23,19 @@ export const applicationKeys = {
 
 export function useMyApplications() {
   const { user } = useSession();
-  return useQuery({ queryKey: applicationKeys.list, queryFn: () => listMyApplications({}), enabled: Boolean(user), staleTime: 15_000, retry });
+  return useQuery({ queryKey: applicationKeys.list, queryFn: () => listMyApplications({ data: {} }), enabled: Boolean(user), staleTime: 15_000, retry });
 }
 
 export function useMyApplication(id: string | undefined) {
   const { user } = useSession();
-  return useQuery({ queryKey: applicationKeys.detail(id ?? ''), queryFn: () => getMyApplication({ id: id! }), enabled: Boolean(user && id), staleTime: 10_000, retry });
+  return useQuery({ queryKey: applicationKeys.detail(id ?? ''), queryFn: () => getMyApplication({ data: { id: id! } }), enabled: Boolean(user && id), staleTime: 10_000, retry });
 }
 
 export function useApplicationForListing(slug: string | undefined) {
   const { user } = useSession();
   return useQuery({
     queryKey: applicationKeys.forListing(slug ?? ''),
-    queryFn: () => getMyApplication({ slug: slug! }),
+    queryFn: () => getMyApplication({ data: { slug: slug! } }),
     enabled: Boolean(user && slug),
     // Always start from what the server has (another tab or device may have saved since)…
     refetchOnMount: 'always',

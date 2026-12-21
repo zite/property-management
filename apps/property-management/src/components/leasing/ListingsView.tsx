@@ -1,6 +1,6 @@
 import { Building2, CircleDashed, Download, Eye, FileText, ImageOff, LayoutGrid, Plus, Table2, UsersRound, Inbox } from 'lucide-react';
 import { useMemo, type MouseEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router';
 import { cn } from '@project/components/lib/utils';
 import { DropdownMenuItem } from '@project/components/ui/dropdown-menu';
 import { LISTING_STATUSES } from '@project/shared/constants';

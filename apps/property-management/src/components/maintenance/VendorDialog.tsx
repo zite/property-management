@@ -1,9 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Hammer, Landmark } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router';
 import { toast } from 'sonner';
-import { saveVendor } from 'zitejs/api';
+import { saveVendor } from '../../functions/saveVendor.functions';
 import { cn } from '@project/components/lib/utils';
 import { SWATCHES, VENDOR_TRADES } from '@project/shared/constants';
 import { errorMessage } from '../../lib/errors';
@@ -124,10 +124,10 @@ export default function VendorDialog({ open, onOpenChange, defaults = {} }: Crea
     setPending(true);
     try {
       if (editing && vendorId) {
-        await saveVendor({ action: 'update', id: vendorId, patch: fields });
+        await saveVendor({ data: { action: 'update', id: vendorId, patch: fields } });
         toast.success('Vendor updated');
       } else {
-        const res = await saveVendor({ action: 'create', vendor: { ...fields, name: draft.name.trim(), trade: draft.trade } });
+        const res = await saveVendor({ data: { action: 'create', vendor: { ...fields, name: draft.name.trim(), trade: draft.trade } } });
         toast.success(`${draft.name.trim()} added`, { action: { label: 'Open', onClick: () => navigate(`/vendors/${res.id}`) } });
       }
       invalidate(qc, 'vendors', 'bootstrap');

@@ -2,7 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 import { ExternalLink, FileText, FileUp, FolderOpen, Loader2, Search, ShieldCheck, Upload, X } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { uploadResidentDocument } from 'zitejs/api';
+import { uploadResidentDocument } from '../../functions/uploadResidentDocument.functions';
 import { cn } from '@project/components/lib/utils';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@project/components/ui/dialog';
 import { LoadError, ResidentSkeleton } from '../../components/resident/bits';
@@ -161,7 +161,7 @@ function UploadDialog({ open, onOpenChange, leaseId, defaultCategory }: { open: 
   const save = useMutation({
     mutationFn: async () => {
       const up = await uploadPortalFile(file!);
-      return uploadResidentDocument({ leaseId, name: name.trim() || file!.name, url: up.url, category: category as 'Insurance', size: up.size, mimeType: up.type || null, expiresOn: category === 'Insurance' && expiresOn ? expiresOn : null });
+      return uploadResidentDocument({ data: { leaseId, name: name.trim() || file!.name, url: up.url, category: category as 'Insurance', size: up.size, mimeType: up.type || null, expiresOn: category === 'Insurance' && expiresOn ? expiresOn : null } });
     },
     onSuccess: () => {
       toast.success('Uploaded. The office can see it now.');

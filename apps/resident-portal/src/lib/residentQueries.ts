@@ -1,22 +1,13 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
-import {
-  getPaymentReceipt,
-  getResidentHome,
-  getResidentLease,
-  getResidentRequest,
-  listResidentDocuments,
-  listResidentLedger,
-  listResidentMessages,
-  listResidentRequests,
-  type GetResidentHomeOutputType,
-  type GetResidentLeaseOutputType,
-  type GetResidentRequestOutputType,
-  type ListResidentDocumentsOutputType,
-  type ListResidentLedgerOutputType,
-  type ListResidentMessagesOutputType,
-  type ListResidentRequestsOutputType,
-} from 'zitejs/api';
+import { getPaymentReceipt } from '../functions/getPaymentReceipt.functions';
+import { getResidentHome, type GetResidentHomeOutputType } from '../functions/getResidentHome.functions';
+import { getResidentLease, type GetResidentLeaseOutputType } from '../functions/getResidentLease.functions';
+import { getResidentRequest, type GetResidentRequestOutputType } from '../functions/getResidentRequest.functions';
+import { listResidentDocuments, type ListResidentDocumentsOutputType } from '../functions/listResidentDocuments.functions';
+import { listResidentLedger, type ListResidentLedgerOutputType } from '../functions/listResidentLedger.functions';
+import { listResidentMessages, type ListResidentMessagesOutputType } from '../functions/listResidentMessages.functions';
+import { listResidentRequests, type ListResidentRequestsOutputType } from '../functions/listResidentRequests.functions';
 import { qk, retry } from './queries';
 
 /**
@@ -51,17 +42,17 @@ export const rk = {
 };
 
 export function useResidentHome(leaseId: string | null) {
-  return useQuery({ queryKey: rk.home(leaseId), queryFn: () => getResidentHome({ leaseId }), enabled: Boolean(leaseId), retry, staleTime: 15_000 });
+  return useQuery({ queryKey: rk.home(leaseId), queryFn: () => getResidentHome({ data: { leaseId } }), enabled: Boolean(leaseId), retry, staleTime: 15_000 });
 }
 
 export function useResidentLedger(leaseId: string | null) {
-  return useQuery({ queryKey: rk.ledger(leaseId), queryFn: () => listResidentLedger({ leaseId }), enabled: Boolean(leaseId), retry, staleTime: 30_000 });
+  return useQuery({ queryKey: rk.ledger(leaseId), queryFn: () => listResidentLedger({ data: { leaseId } }), enabled: Boolean(leaseId), retry, staleTime: 30_000 });
 }
 
 export function useReceipt(leaseId: string | null, transactionId: string | null) {
   return useQuery({
     queryKey: rk.receipt(leaseId, transactionId ?? ''),
-    queryFn: () => getPaymentReceipt({ leaseId, transactionId: transactionId! }),
+    queryFn: () => getPaymentReceipt({ data: { leaseId, transactionId: transactionId! } }),
     enabled: Boolean(leaseId && transactionId),
     retry,
     staleTime: 60_000,
@@ -69,13 +60,13 @@ export function useReceipt(leaseId: string | null, transactionId: string | null)
 }
 
 export function useResidentRequests(leaseId: string | null) {
-  return useQuery({ queryKey: rk.requests(leaseId), queryFn: () => listResidentRequests({ leaseId }), enabled: Boolean(leaseId), retry, staleTime: 15_000 });
+  return useQuery({ queryKey: rk.requests(leaseId), queryFn: () => listResidentRequests({ data: { leaseId } }), enabled: Boolean(leaseId), retry, staleTime: 15_000 });
 }
 
 export function useResidentRequest(leaseId: string | null, number: number) {
   return useQuery({
     queryKey: rk.request(leaseId, number),
-    queryFn: () => getResidentRequest({ leaseId, number }),
+    queryFn: () => getResidentRequest({ data: { leaseId, number } }),
     enabled: Boolean(leaseId) && Number.isInteger(number) && number > 0,
     retry,
     staleTime: 10_000,
@@ -84,15 +75,15 @@ export function useResidentRequest(leaseId: string | null, number: number) {
 }
 
 export function useResidentLeaseDetail(leaseId: string | null) {
-  return useQuery({ queryKey: rk.leaseDetail(leaseId), queryFn: () => getResidentLease({ leaseId }), enabled: Boolean(leaseId), retry, staleTime: 30_000 });
+  return useQuery({ queryKey: rk.leaseDetail(leaseId), queryFn: () => getResidentLease({ data: { leaseId } }), enabled: Boolean(leaseId), retry, staleTime: 30_000 });
 }
 
 export function useResidentDocuments(leaseId: string | null) {
-  return useQuery({ queryKey: rk.documents(leaseId), queryFn: () => listResidentDocuments({ leaseId }), enabled: Boolean(leaseId), retry, staleTime: 30_000 });
+  return useQuery({ queryKey: rk.documents(leaseId), queryFn: () => listResidentDocuments({ data: { leaseId } }), enabled: Boolean(leaseId), retry, staleTime: 30_000 });
 }
 
 export function useResidentMessages(leaseId: string | null) {
-  return useQuery({ queryKey: rk.messages(leaseId), queryFn: () => listResidentMessages({ leaseId }), enabled: Boolean(leaseId), retry, staleTime: 10_000, refetchInterval: 45_000 });
+  return useQuery({ queryKey: rk.messages(leaseId), queryFn: () => listResidentMessages({ data: { leaseId } }), enabled: Boolean(leaseId), retry, staleTime: 10_000, refetchInterval: 45_000 });
 }
 
 /** After any resident write: refresh the area and the nav badges. */

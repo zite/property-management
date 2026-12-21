@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { ChevronDown, Link2, Mail, MoreHorizontal, Pencil, Plus, UserCheck, UserMinus, Users } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { updateTeamMember } from 'zitejs/api';
+import { updateTeamMember } from '../../functions/updateTeamMember.functions';
 import { cn } from '@project/components/lib/utils';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@project/components/ui/dropdown-menu';
 import { ROLES, type Role } from '@project/shared/constants';
@@ -71,11 +71,11 @@ const STATUS_TONE = { Active: 'success', Invited: 'info', Deactivated: 'neutral'
 
 function useMemberActions() {
   const qc = useQueryClient();
-  return async (member: TeamMember, input: Parameters<typeof updateTeamMember>[0], optimistic: Partial<TeamMember>, success?: string) => {
+  return async (member: TeamMember, input: NonNullable<Parameters<typeof updateTeamMember>[0]>['data'], optimistic: Partial<TeamMember>, success?: string) => {
     const prev = qc.getQueryData<{ members: TeamMember[]; meId: string }>(sk.team);
     qc.setQueryData<{ members: TeamMember[]; meId: string }>(sk.team, old => (old ? { ...old, members: old.members.map(m => (m.id === member.id ? { ...m, ...optimistic } : m)) } : old));
     try {
-      const res = await updateTeamMember(input);
+      const res = await updateTeamMember({ data: input ?? {} });
       qc.setQueryData<{ members: TeamMember[]; meId: string }>(sk.team, old => (old ? { ...old, members: old.members.map(m => (m.id === member.id ? { ...m, status: res.status, role: res.role } : m)) } : old));
       invalidate(qc, 'bootstrap');
       if (success) toast.success(success);
@@ -248,7 +248,7 @@ function MemberRow({ member: m, isMe, onEdit }: { member: TeamMember; isMe: bool
           <DropdownMenuItem className="text-[14px]" onSelect={onEdit}><Pencil className="h-3.5 w-3.5" /> Edit name and title</DropdownMenuItem>
           {!deactivated && <DropdownMenuItem className="text-[14px]" onSelect={() => window.setTimeout(() => setRolePicker(true), 0)}><Users className="h-3.5 w-3.5" /> Change role</DropdownMenuItem>}
           {m.status === 'Invited' && <DropdownMenuItem className="text-[14px]" onSelect={() => void resend()}><Mail className="h-3.5 w-3.5" /> Resend invite</DropdownMenuItem>}
-          {m.status === 'Invited' && <DropdownMenuItem className="text-[14px]" onSelect={() => void copyText(ws.settings.staffAppUrl ? `${ws.settings.staffAppUrl}/#/home` : appUrl('/home'), 'Sign-in link copied')}><Link2 className="h-3.5 w-3.5" /> Copy sign-in link</DropdownMenuItem>}
+          {m.status === 'Invited' && <DropdownMenuItem className="text-[14px]" onSelect={() => void copyText(ws.settings.staffAppUrl ? `${ws.settings.staffAppUrl}/home` : appUrl('/home'), 'Sign-in link copied')}><Link2 className="h-3.5 w-3.5" /> Copy sign-in link</DropdownMenuItem>}
           {!isMe && <DropdownMenuSeparator />}
           {!isMe && !deactivated && (
             <DropdownMenuItem className="text-[14px] text-tone-danger focus:text-tone-danger" onSelect={() => void deactivate()}>

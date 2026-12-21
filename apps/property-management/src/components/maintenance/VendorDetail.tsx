@@ -1,9 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { CalendarDays, FileCheck2, FileUp, Hammer, Landmark, Mail, MapPin, Phone, Receipt, Send, ShieldAlert, Star, UserRound } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from '@/lib/router';
 import { toast } from 'sonner';
-import { messageVendor } from 'zitejs/api';
+import { messageVendor } from '../../functions/messageVendor.functions';
 import { cn } from '@project/components/lib/utils';
 import { Popover, PopoverContent, PopoverTrigger } from '@project/components/ui/popover';
 import { Switch } from '@project/components/ui/switch';
@@ -106,7 +106,7 @@ export function VendorRail({ detail }: { detail: Detail }) {
     if (!ok) return;
     setInviting(true);
     try {
-      const res = await messageVendor({ mode: 'invite', vendorId: v.id });
+      const res = await messageVendor({ data: { mode: 'invite', vendorId: v.id } });
       invalidate(qc, 'vendors', 'bootstrap', 'messages');
       if (res.delivery === 'Failed') toast.error('The invitation couldn’t be emailed', { description: 'Check the email address. Portal access is on, so they can still sign in.' });
       else toast.success(`Invitation sent to ${v.email}`);
@@ -253,7 +253,7 @@ export function VendorMain({ detail, tab, setTab, quickActions }: { detail: Deta
 
   useEffect(() => {
     if (tab !== 'messages' || unread === 0) return;
-    void messageVendor({ mode: 'read', vendorId: v.id })
+    void messageVendor({ data: { mode: 'read', vendorId: v.id } })
       .then(() => {
         qc.setQueryData<Detail>(mk.vendor(v.id), old => (old ? { ...old, vendor: { ...old.vendor, unreadMessages: 0 } } : old));
         invalidate(qc, 'bootstrap', 'inbox', 'messages');
@@ -263,7 +263,7 @@ export function VendorMain({ detail, tab, setTab, quickActions }: { detail: Deta
 
   const send = async ({ body }: { mode: string; body: string }) => {
     try {
-      const res = await messageVendor({ mode: 'message', vendorId: v.id, body });
+      const res = await messageVendor({ data: { mode: 'message', vendorId: v.id, body } });
       await qc.invalidateQueries({ queryKey: mk.vendor(v.id) });
       invalidate(qc, 'messages', 'inbox');
       if (res.delivery === 'Failed') toast.error('Saved, but the email couldn’t be delivered', { description: v.portalEnabled ? 'They’ll see it in the vendor portal.' : 'Check their email address.' });

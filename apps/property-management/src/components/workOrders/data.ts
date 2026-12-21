@@ -1,7 +1,9 @@
 import { keepPreviousData, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import { toast } from 'sonner';
-import { getWorkOrder, listWorkOrders, updateWorkOrders, type GetWorkOrderOutputType, type ListWorkOrdersInputType, type ListWorkOrdersOutputType } from 'zitejs/api';
+import { getWorkOrder, type GetWorkOrderOutputType } from '../../functions/getWorkOrder.functions';
+import { listWorkOrders, type ListWorkOrdersInputType, type ListWorkOrdersOutputType } from '../../functions/listWorkOrders.functions';
+import { updateWorkOrders } from '../../functions/updateWorkOrders.functions';
 import { COLORS, OPEN_WORK_ORDER_STATUSES, PRIORITY_COLOR, WORK_ORDER_CATEGORIES, WORK_ORDER_PRIORITIES, WORK_ORDER_STATUSES, type WorkOrderPriority, type WorkOrderStatus } from '@project/shared/constants';
 import { workOrderRef } from '@project/shared/leases';
 import { errorMessage } from '../../lib/errors';
@@ -53,7 +55,7 @@ export const wok = {
 export function useWorkOrders(filters: WorkOrderFilters, opts: { enabled?: boolean } = {}) {
   return useQuery({
     queryKey: wok.list(filters),
-    queryFn: () => listWorkOrders({ filters }),
+    queryFn: () => listWorkOrders({ data: { filters } }),
     placeholderData: keepPreviousData,
     staleTime: 20_000,
     enabled: opts.enabled ?? true,
@@ -63,7 +65,7 @@ export function useWorkOrders(filters: WorkOrderFilters, opts: { enabled?: boole
 export function useWorkOrder(number: number | null | undefined) {
   return useQuery({
     queryKey: wok.detail(number ?? 0),
-    queryFn: () => getWorkOrder({ number: number! }),
+    queryFn: () => getWorkOrder({ data: { number: number! } }),
     enabled: Boolean(number),
     retry: retryUnlessNotFound,
     staleTime: 10_000,
@@ -273,7 +275,7 @@ export function useWorkOrderActions() {
       const ids = new Set(targets.map(t => t.id));
       patchWorkOrderCaches(qc, ids, patch);
       try {
-        await updateWorkOrders({ ids: [...ids], patch, silent: opts.silent });
+        await updateWorkOrders({ data: { ids: [...ids], patch, silent: opts.silent } });
         refreshSoon(qc, targets.length > 1 ? 400 : 1200);
         if (opts.toast !== false && (opts.toast || targets.length > 1)) {
           toast.success(opts.toast || `Updated ${targets.length} work orders`);

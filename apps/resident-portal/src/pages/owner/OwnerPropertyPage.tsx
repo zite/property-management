@@ -1,6 +1,6 @@
 import { Building2, CalendarDays, ExternalLink, Home, Mail, Phone, Receipt, Users, Wallet, Wrench } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams } from '@/lib/router';
 import { cn } from '@project/components/lib/utils';
 import { useOwnerProperty, type OwnerProperty } from '../../components/owner/data';
 import { AreaSkeleton, Fact, LoadError, PageHeader, Panel, Segmented, StatTile, money, telHref, workOrderTone } from '../../components/owner/kit';

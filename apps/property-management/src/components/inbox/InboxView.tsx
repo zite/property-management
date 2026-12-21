@@ -3,7 +3,7 @@ import {
   MessageCircleQuestion, MessageSquare, Receipt, Repeat, ShieldAlert, ShieldQuestion, TriangleAlert, Wallet, Wrench, Zap,
 } from 'lucide-react';
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router';
 import { cn } from '@project/components/lib/utils';
 import { Popover, PopoverContent, PopoverTrigger } from '@project/components/ui/popover';
 import { Switch } from '@project/components/ui/switch';

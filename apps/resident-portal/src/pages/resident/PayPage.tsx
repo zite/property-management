@@ -1,6 +1,6 @@
 import { Building2, CalendarClock, ChevronDown, Landmark, MessageSquare, Phone } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router';
 import { cn } from '@project/components/lib/utils';
 import { LoadError, Panel, ResidentSkeleton } from '../../components/resident/bits';
 import { PayOnline, stripeKeyPresent } from '../../components/resident/PayOnline';

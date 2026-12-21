@@ -1,9 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { ExternalLink, FileText, KeyRound, Link2, MoreHorizontal, Pause, Play, Send, Trash2, Undo2 } from 'lucide-react';
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from '@/lib/router';
 import { toast } from 'sonner';
-import { saveListing } from 'zitejs/api';
+import { saveListing } from '../functions/saveListing.functions';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@project/components/ui/dropdown-menu';
 import { DetailLayout } from '../components/detail/DetailLayout';
 import { afterLeasingWrite, useListing, useListingActions } from '../components/leasing/data';
@@ -69,7 +69,7 @@ export function ListingPage() {
                       onSelect={async () => {
                         if (!(await app.confirm({ title: `Delete “${l.title}”?`, description: 'The draft and its photos are removed. Leads that mention it are kept.', confirmLabel: 'Delete draft', destructive: true }))) return;
                         try {
-                          await saveListing({ action: 'delete', id: l.id });
+                          await saveListing({ data: { action: 'delete', id: l.id } });
                           afterLeasingWrite(qc);
                           toast.success('Draft deleted');
                           navigate('/leasing/listings');

@@ -1,9 +1,10 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { CalendarClock, CheckCircle2, ClipboardCheck, ExternalLink, FileDown, FileSignature, Loader2, RotateCcw, Share2, UserRound, Wrench } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router';
 import { toast } from 'sonner';
-import { inspectionReportPdf, saveInspection, type SaveInspectionInputType } from 'zitejs/api';
+import { inspectionReportPdf } from '../../functions/inspectionReportPdf.functions';
+import { saveInspection, type SaveInspectionInputType } from '../../functions/saveInspection.functions';
 import { cn } from '@project/components/lib/utils';
 import { Popover, PopoverContent, PopoverTrigger } from '@project/components/ui/popover';
 import { Switch } from '@project/components/ui/switch';
@@ -43,7 +44,7 @@ export function useInspectionActions(detail: InspectionDetail | undefined, settl
     const prev = qc.getQueryData<InspectionDetail>(key);
     qc.setQueryData<InspectionDetail>(key, old => (old ? { ...old, inspection: { ...old.inspection, ...patch } } : old));
     try {
-      await saveInspection({ action: 'update', id, patch });
+      await saveInspection({ data: { action: 'update', id, patch } });
       if (message) toast.success(message);
       if (patch.leaseId !== undefined || patch.type) await refresh();
       void qc.invalidateQueries({ queryKey: mk.inspectionLists });
@@ -57,7 +58,7 @@ export function useInspectionActions(detail: InspectionDetail | undefined, settl
   const share = async (shared: boolean) => {
     if (!detail) return;
     try {
-      const res = await saveInspection({ action: 'share', id, shared });
+      const res = await saveInspection({ data: { action: 'share', id, shared } });
       await refresh();
       void qc.invalidateQueries({ queryKey: mk.inspectionLists });
       invalidate(qc, 'messages');
@@ -74,7 +75,7 @@ export function useInspectionActions(detail: InspectionDetail | undefined, settl
     setGenerating(true);
     try {
       await settle();
-      const res = await inspectionReportPdf({ id });
+      const res = await inspectionReportPdf({ data: { id } });
       qc.setQueryData<InspectionDetail>(mk.inspection(id), old => (old ? { ...old, inspection: { ...old.inspection, reportUrl: res.url } } : old));
       void qc.invalidateQueries({ queryKey: mk.inspectionLists });
       invalidate(qc, 'documents');

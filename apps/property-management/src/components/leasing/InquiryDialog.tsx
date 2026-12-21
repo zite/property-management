@@ -1,9 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { DoorOpen, FileText } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router';
 import { toast } from 'sonner';
-import { saveInquiry } from 'zitejs/api';
+import { saveInquiry } from '../../functions/saveInquiry.functions';
 import { INQUIRY_SOURCES } from '@project/shared/constants';
 import { errorMessage } from '../../lib/errors';
 import { todayString } from '../../lib/format';
@@ -87,7 +87,7 @@ export default function InquiryDialog({ open, onOpenChange, defaults = {} }: Cre
     if (Object.keys(next).length) return setErrors(next);
     setPending(true);
     try {
-      const res = await saveInquiry({
+      const res = await saveInquiry({ data: {
         action: 'create',
         fields: {
           name: draft.name.trim(),
@@ -101,7 +101,7 @@ export default function InquiryDialog({ open, onOpenChange, defaults = {} }: Cre
           desiredMoveIn: draft.desiredMoveIn,
           assigneeId: draft.assigneeId,
         },
-      });
+      } });
       afterLeasingWrite(qc);
       toast.success(`Lead added: ${draft.name.trim()}`, { action: res.id ? { label: 'Open', onClick: () => navigate(`/leasing/leads?lead=${res.id}`) } : undefined });
       onOpenChange(false);

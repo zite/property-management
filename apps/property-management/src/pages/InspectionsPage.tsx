@@ -1,5 +1,5 @@
 import { ClipboardCheck, Plus } from 'lucide-react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from '@/lib/router';
 import { InspectionsView } from '../components/maintenance/InspectionsView';
 import { PageHeader, useDocumentTitle } from '../components/shell/PageHeader';
 import { useAppActions } from '../lib/app-actions';

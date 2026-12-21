@@ -1,6 +1,6 @@
 import { ChevronDown, Settings } from 'lucide-react';
 import { lazy, Suspense, type ComponentType } from 'react';
-import { Navigate, NavLink, useParams } from 'react-router-dom';
+import { Navigate, NavLink, useParams } from '@/lib/router';
 import { cn } from '@project/components/lib/utils';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@project/components/ui/dropdown-menu';
 import { SECTIONS, sectionPath, type SectionDef, type SectionKey } from '../components/settings/data';

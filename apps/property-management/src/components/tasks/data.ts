@@ -1,7 +1,9 @@
 import { keepPreviousData, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import { toast } from 'sonner';
-import { getTask, listTasks, updateTasks, type GetTaskOutputType, type ListTasksInputType, type ListTasksOutputType } from 'zitejs/api';
+import { getTask, type GetTaskOutputType } from '../../functions/getTask.functions';
+import { listTasks, type ListTasksInputType, type ListTasksOutputType } from '../../functions/listTasks.functions';
+import { updateTasks } from '../../functions/updateTasks.functions';
 import { TASK_CATEGORIES, TASK_PRIORITIES, TASK_STATUSES } from '@project/shared/constants';
 import { applicationRef, workOrderRef } from '@project/shared/leases';
 import { errorMessage } from '../../lib/errors';
@@ -35,11 +37,11 @@ export const tk = {
 };
 
 export function useTasks(filters: TaskFilters, opts: { enabled?: boolean } = {}) {
-  return useQuery({ queryKey: tk.list(filters), queryFn: () => listTasks({ filters }), placeholderData: keepPreviousData, staleTime: 20_000, enabled: opts.enabled ?? true });
+  return useQuery({ queryKey: tk.list(filters), queryFn: () => listTasks({ data: { filters } }), placeholderData: keepPreviousData, staleTime: 20_000, enabled: opts.enabled ?? true });
 }
 
 export function useTask(id: string | null | undefined) {
-  return useQuery({ queryKey: tk.detail(id ?? ''), queryFn: () => getTask({ id: id! }), enabled: Boolean(id), retry: retryUnlessNotFound, staleTime: 10_000 });
+  return useQuery({ queryKey: tk.detail(id ?? ''), queryFn: () => getTask({ data: { id: id! } }), enabled: Boolean(id), retry: retryUnlessNotFound, staleTime: 10_000 });
 }
 
 export const isClosed = (t: Pick<Task, 'status'>) => t.status === 'Done' || t.status === 'Canceled';
@@ -250,7 +252,7 @@ export function useTaskActions() {
       const before = targets.map(t => ({ id: t.id, status: t.status, assigneeId: t.assigneeId, dueDate: t.dueDate, priority: t.priority, category: t.category }));
       patchTaskCaches(qc, ids, patch);
       try {
-        await updateTasks({ action: 'update', ids: [...ids], patch });
+        await updateTasks({ data: { action: 'update', ids: [...ids], patch } });
         const closing = patch.status === 'Done' || patch.status === 'Canceled';
         refreshTasksSoon(qc, closing ? 4000 : targets.length > 1 ? 400 : 1200);
         const message = opts.toast === false ? null : opts.toast ?? (opts.ws ? describeTaskPatch(patch, opts.ws, targets) : null);
@@ -271,7 +273,7 @@ export function useTaskActions() {
                     for (const g of groups.values()) {
                       patchTaskCaches(qc, new Set(g.ids), g.patch);
                       try {
-                        await updateTasks({ action: 'update', ids: g.ids, patch: g.patch });
+                        await updateTasks({ data: { action: 'update', ids: g.ids, patch: g.patch } });
                       } catch (e) {
                         toast.error(errorMessage(e, 'Couldn’t undo that'));
                       }
@@ -299,7 +301,7 @@ export function useTaskActions() {
       const ids = new Set(targets.map(t => t.id));
       qc.setQueriesData<ListTasksOutputType>({ queryKey: tk.lists }, old => (old ? { ...old, tasks: old.tasks.filter(t => !ids.has(t.id)) } : old));
       try {
-        await updateTasks({ action: 'delete', ids: [...ids] });
+        await updateTasks({ data: { action: 'delete', ids: [...ids] } });
         refreshTasksSoon(qc, 300);
         toast.success(targets.length === 1 ? `Deleted ${quoted(targets[0])}` : `Deleted ${targets.length} tasks`);
       } catch (e) {

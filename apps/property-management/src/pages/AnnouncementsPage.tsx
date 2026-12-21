@@ -1,6 +1,6 @@
 import { Megaphone, Plus } from 'lucide-react';
 import { useMemo } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from '@/lib/router';
 import { useAppActions } from '../lib/app-actions';
 import { errorMessage } from '../lib/errors';
 import { useHotkeys } from '../lib/hotkeys';

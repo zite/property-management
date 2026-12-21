@@ -1,9 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Archive, ArchiveRestore } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router';
 import { toast } from 'sonner';
-import { saveUnit } from 'zitejs/api';
+import { saveUnit } from '../../functions/saveUnit.functions';
 import { UNIT_READINESS, type UnitReadiness } from '@project/shared/constants';
 import { useAppActions } from '../../lib/app-actions';
 import { errorMessage } from '../../lib/errors';
@@ -128,16 +128,16 @@ export default function UnitDialog({ open, onOpenChange, defaults = {} }: Create
     setPending(true);
     try {
       if (editId) {
-        await saveUnit({ action: 'update', id: editId, fields });
+        await saveUnit({ data: { action: 'update', id: editId, fields } });
         afterPortfolioWrite(qc);
         toast.success(`Saved ${fields.name}`);
       } else if (d.many) {
         const units = generateUnits(d.generator).map(u => ({ ...u, readiness: 'Ready' as const, floor: '', features: [], photoUrls: [], description: '', notes: '', availableOn: null }));
-        const res = await saveUnit({ action: 'create', propertyId: d.propertyId, units });
+        const res = await saveUnit({ data: { action: 'create', propertyId: d.propertyId, units } });
         afterPortfolioWrite(qc);
         toast.success(`Added ${plural(res.created, 'unit')} to ${property?.name ?? 'the property'}`);
       } else {
-        const res = await saveUnit({ action: 'create', propertyId: d.propertyId, units: [{ ...fields, depositAmount: d.depositAmount ?? d.marketRent ?? 0 }] });
+        const res = await saveUnit({ data: { action: 'create', propertyId: d.propertyId, units: [{ ...fields, depositAmount: d.depositAmount ?? d.marketRent ?? 0 }] } });
         afterPortfolioWrite(qc);
         toast.success(`Added ${fields.name} to ${property?.name ?? 'the property'}`, { action: res.ids[0] ? { label: 'Open', onClick: () => navigate(`/units/${res.ids[0]}`) } : undefined });
       }
@@ -160,7 +160,7 @@ export default function UnitDialog({ open, onOpenChange, defaults = {} }: Create
     }
     setPending(true);
     try {
-      await saveUnit({ action: archived ? 'unarchive' : 'archive', id: editId });
+      await saveUnit({ data: { action: archived ? 'unarchive' : 'archive', id: editId } });
       afterPortfolioWrite(qc);
       toast.success(archived ? `Restored ${d.name}` : `Archived ${d.name}`);
       onOpenChange(false);

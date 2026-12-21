@@ -2,7 +2,7 @@ import {
   BarChart3, Building2, ChevronRight, ClipboardCheck, ExternalLink, FileSignature, Home, Inbox, Keyboard, KeyRound, Laptop, Layers, ListChecks, Megaphone, MessageSquare, Moon, Plus, Search, Settings, Sun, UserPlus, UserRound, Users, Wallet, Wrench, Hammer,
 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink, useLocation } from '@/lib/router';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@project/components/ui/dropdown-menu';
 import { cn } from '@project/components/lib/utils';
 import type { Capability } from '@project/shared/roles';

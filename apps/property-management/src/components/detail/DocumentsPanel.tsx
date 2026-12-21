@@ -2,7 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Building2, Download, FileText, Image as ImageIcon, Loader2, MoreHorizontal, Trash2, Upload, UserRound } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { listDocuments, saveDocument, type ListDocumentsInputType, type ListDocumentsOutputType } from 'zitejs/api';
+import { listDocuments, type ListDocumentsInputType, type ListDocumentsOutputType } from '../../functions/listDocuments.functions';
+import { saveDocument } from '../../functions/saveDocument.functions';
 import { uploadFile } from 'zitejs/upload';
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@project/components/ui/dropdown-menu';
 import { cn } from '@project/components/lib/utils';
@@ -37,7 +38,7 @@ export function DocumentsPanel({ scope, id, links, defaultCategory = 'Other', sh
   const qc = useQueryClient();
   const app = useAppActions();
   const key = [...qk.documents, scope, id];
-  const { data, isPending } = useQuery({ queryKey: key, queryFn: () => listDocuments({ scope, id }), staleTime: 30_000 });
+  const { data, isPending } = useQuery({ queryKey: key, queryFn: () => listDocuments({ data: { scope, id } }), staleTime: 30_000 });
   const [uploading, setUploading] = useState<string[]>([]);
   const [dragging, setDragging] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -51,7 +52,7 @@ export function DocumentsPanel({ scope, id, links, defaultCategory = 'Other', sh
       setUploading(u => [...u, file.name]);
       try {
         const { fileUrl } = await uploadFile({ data: file, filename: file.name });
-        await saveDocument({
+        await saveDocument({ data: {
           action: 'create',
           name: file.name,
           url: fileUrl,
@@ -61,7 +62,7 @@ export function DocumentsPanel({ scope, id, links, defaultCategory = 'Other', sh
           sharedWithTenant: false,
           sharedWithOwner: false,
           links: Object.fromEntries(Object.entries(links).filter(([, v]) => v)) as never,
-        });
+        } });
         toast.success(`Uploaded ${file.name}`);
       } catch (e) {
         toast.error(errorMessage(e, `Couldn't upload ${file.name}`));
@@ -73,7 +74,7 @@ export function DocumentsPanel({ scope, id, links, defaultCategory = 'Other', sh
   };
 
   const update = useMutation({
-    mutationFn: (patch: Parameters<typeof saveDocument>[0]) => saveDocument(patch),
+    mutationFn: (patch: NonNullable<Parameters<typeof saveDocument>[0]>['data']) => saveDocument({ data: patch ?? {} }),
     onMutate: async patch => {
       await qc.cancelQueries({ queryKey: key });
       const prev = qc.getQueryData<ListDocumentsOutputType>(key);

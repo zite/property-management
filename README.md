@@ -34,10 +34,10 @@ office.
 
 This is a **Zite solution**, meaning a workspace you install into your own
 [Zite](https://zite.com) account and then edit. Zite provides the Postgres
-database, the endpoint runtime, auth and hosting. Everything above that is the
-~97,000 lines of TypeScript in this repository.
+database, the server runtime, auth and hosting. Everything above that is the
+~96,000 lines of TypeScript in this repository.
 
-Two apps share one database:
+Two apps and three automations share one database:
 
 | App | Directory | Who uses it | Access |
 | --- | --- | --- | --- |
@@ -67,8 +67,9 @@ area has something to show. **Settings → Demo data** removes all of it again.
   delinquent leases, bills due, owner approvals, unread messages); collections by day,
   expirations by month and recent activity.
 - **Inbox and tasks.** Notifications with read, archive and snooze. Tasks with due dates,
-  priorities, assignees and links to any record; the daily automation opens renewal,
-  move-out and insurance tasks on its own.
+  priorities, assignees and links to any record; the daily automation
+  (`automations/run-daily-automation`, 6am Mountain time) opens renewal, move-out and
+  insurance tasks on its own.
 - **Work orders.** A keyboard-first list, board and table (J/K, X to select, Space to peek,
   S/P/A/V/D to change a property) with filters, grouping, bulk edits, saved views and CSV.
   Detail pages carry photos, entry permission, the resident and vendor conversation,
@@ -79,7 +80,8 @@ area has something to show. **Settings → Demo data** removes all of it again.
   certificates, W-9, 1099 prep), spend and portal access. Inspections built for a phone
   walkthrough: condition per item, notes, photos, work orders from flagged items, a
   move-out comparison against the move-in and a PDF report shared with the resident.
-  Preventive maintenance schedules generate work orders ahead of their due dates.
+  Preventive maintenance schedules generate work orders ahead of their due dates, in
+  the same daily run.
 - **Leasing.** Applications through screening (identity, income, employment, rental
   history, credit, background) to an approve or deny decision with neutral, compliant
   emails; leads with replies, showings and application links; listings with photos,
@@ -102,6 +104,8 @@ area has something to show. **Settings → Demo data** removes all of it again.
 - **Messages and announcements.** One conversation per resident, owner, vendor, applicant
   and work order, shared with the portal; templates with merge tags; announcements to
   properties, units, owners or vendors, sent now or scheduled, with delivery tracking.
+  Scheduled announcements go out through `automations/send-scheduled-announcements`,
+  which runs every 15 minutes and also finishes any send that stopped part-way.
 - **Reports.** Rent roll, delinquency and aging, income statement (cash or accrual, by
   month or property), balance sheet, cash flow, trial balance, general ledger, owner
   statement, deposits held, payments, vacancy, lease expirations, leasing funnel, work
@@ -120,10 +124,10 @@ area has something to show. **Settings → Demo data** removes all of it again.
 - **Applicants** browse homes for rent, send an inquiry, apply in steps with autosave,
   pay the application fee (when Stripe is connected), follow their application and message
   the office.
-- **Residents** see what they owe and why, pay online or read the office's payment
-  instructions, request maintenance with photos and follow it to completion, sign their
-  lease, accept a renewal, give notice, review inspection reports, read building news and
-  keep documents and messages in one place.
+- **Residents** see what they owe and why, pay online (when Stripe is connected) or read
+  the office's payment instructions, request maintenance with photos and follow it to
+  completion, sign their lease, accept a renewal, give notice, review inspection reports,
+  read building news and keep documents and messages in one place.
 - **Owners** see each property's occupancy, rent roll, cash flow and maintenance, read
   monthly or year-to-date statements (PDF), approve or decline estimates over the
   approval limit, and message their manager.
@@ -134,8 +138,14 @@ area has something to show. **Settings → Demo data** removes all of it again.
 
 ## Install it in your own workspace
 
-Zite apps are built by pointing a coding agent at the platform over MCP, and
-installing one works the same way.
+**From the marketplace.** Start it from
+[zite.com/marketplace/property-management](https://www.zite.com/marketplace/property-management).
+It is the same code, and the listing has a read-only demo to look around first. An
+agent connected to the Zite MCP can do the same with `use_solution` and the slug
+`property-management`.
+
+**From this repo, with an agent.** Zite apps are built by pointing a coding agent at
+the platform over MCP, and installing one from GitHub works the same way.
 
 **1. Connect the Zite MCP server to your agent.**
 
@@ -151,26 +161,43 @@ claude mcp add --transport http zite https://mcp.zite.com/mcp
 > Install https://github.com/zite/property-management into a new Zite workspace.
 >
 > 1. `create_workspace` named "Property Management", then `create_sandbox` on it.
-> 2. In the sandbox, add this repo as a git remote and check its files out over
->    `/workspace`, keeping the sandbox's own `zite.config.json`.
-> 3. Read `zite.schema.json` and create all 30 tables with `create_table`, passing
->    each field's `definition` (`name`, `type`, `template`) straight through. Do this
->    **before** `create_app`, because `create_app` and `check_app` refresh
->    `zite.schema.json` from the live database, and would otherwise blank it.
-> 4. `create_app` "Property Management" (internal) and "Resident Portal" (external).
->    Use those names exactly: the directory is derived from the name, and these two
->    produce `apps/property-management` and `apps/resident-portal`, which is what
->    this repo already uses.
-> 5. Run `yarn install`, so the workspace packages are linked and `@project/shared`
->    resolves.
-> 6. `check_app` both apps, `commit`, then `publish_app` both.
+> 2. Read `zite.schema.json` from the repo and create all 30 tables with
+>    `create_table`, passing each field's `definition` (`name`, `type`, `template`)
+>    straight through. Do this before creating any app: `create_app` and `check_app`
+>    refresh `zite.schema.json` from the live database.
+> 3. `create_app` "Property Management" (internal) and "Resident Portal" (external),
+>    then `create_automation` "run-daily-automation", "send-scheduled-announcements"
+>    and "settle-online-payments". Use those names exactly: they produce
+>    `apps/property-management`, `apps/resident-portal`,
+>    `automations/run-daily-automation`, `automations/send-scheduled-announcements`
+>    and `automations/settle-online-payments`, which is what this repo uses.
+> 4. Copy the repo's files over `/workspace`. In every `apps/*/zite.config.json` and
+>    `automations/*/zite.config.json`, keep the `id` the tool wrote and take
+>    everything else from the repo. In the root `zite.config.json`, keep the
+>    sandbox's `project` and `runtime` and add the repo's `integrations`.
+> 5. `npm install --ignore-scripts --no-audit --no-fund`.
+> 6. `check_app`, `commit`, then `publish_app` both apps and all three automations.
 
 **3. Open the office app.** The first person to open it becomes its Admin and lands
 in an empty workspace. To try it with data first, press **Load sample data** at the
-bottom of **Settings → Organization**. That takes a couple of minutes because it posts
+bottom of **Settings → Organization**. That takes a few minutes because it posts
 eight months of books, and it is only offered while the workspace has no properties,
 people or transactions of its own. When you are ready for real data, remove it in
 **Settings → Demo data**.
+
+**4. Optional: AI and online payments.** Both are off until connected, and the app
+works without them.
+
+- **AI** (work order triage, listing descriptions): connect Anthropic to the
+  Property Management app (`ZITE_ANTHROPIC_ACCESS_TOKEN`). Without it, triage falls
+  back to keyword rules.
+- **Online payments** (rent and application fees): connect Stripe to the Resident
+  Portal and to the `settle-online-payments` automation (`ZITE_STRIPE_ACCESS_TOKEN`),
+  then turn online payments on in **Settings → Rent & fees**. The automation skips its
+  hourly run until it has the token. Until Stripe is connected, residents see your
+  payment instructions.
+
+Email goes out through Zite's built-in email integration, which needs no setup.
 
 <p align="center">
   <img alt="Accounting: the register, bank activity and owner distributions" src=".github/assets/accounting.png">
@@ -180,20 +207,51 @@ people or transactions of its own. When you are ready for real data, remove it i
 
 ## How it works
 
-A Zite workspace is **one database with one or more apps on top of it**. The split
-that matters:
+A Zite workspace is **one database with apps and automations on top of it**. Each
+app is a TanStack Start app on React 19. The split that matters:
 
 | Part | Where it runs |
 | --- | --- |
-| `apps/*/src/` minus `api/` | The browser. A normal Vite + React SPA. |
-| `apps/*/src/api/*.ts` | Zite's endpoint runtime, server-side. One file = one endpoint. |
-| `packages/*` | Imported by both. No build step; consumed as TypeScript source. |
-| `.zite/` | Generated clients: typed DB access and a typed caller. Never edited by hand. |
+| `apps/*/src/routes/` | File routes. `__root.tsx` is the document shell and `_app.tsx` the layout (`ssr: 'data-only'`); each route mounts a lazy page. |
+| `apps/*/src/pages/`, `components/`, `lib/` | The browser. Pages read through TanStack Query. |
+| `apps/*/src/functions/*.functions.ts` | Zite's runtime, server-side. One server function per file, built with `signedInFn` / `publicFn` from `zitejs/start` and `.validator(schema)`. |
+| `apps/*/src/server/`, `packages/shared/server/` | Server-only helpers the functions import: the ledger, leases, email, reports. |
+| `automations/*/src/index.ts` | Zite's runtime, on a schedule. Each exports `createAutomation({ description, on, run })`. |
+| `packages/*` | Imported by both apps and the automations. No build step; consumed as TypeScript source. |
+| `.zite/` | Generated: the typed database client and role types. Never edited by hand. |
 
-The frontend never touches the database. It calls endpoints through a generated
-typed client (`import { getDashboard } from 'zitejs/api'`), and endpoints reach the
-database through another (`import { zite } from 'zitejs/db'`). 191 endpoints: 134
-in the office app and 57 serving the portal.
+```
+apps/
+  property-management/     the office app (internal)
+    src/routes/            41 route files
+    src/pages/             lazy page components the routes mount
+    src/functions/         133 server functions
+    src/server/            staff-only server helpers, reports, the sample-data loader
+  resident-portal/         the portal (external)
+    src/routes/            29 route files
+    src/functions/         56 server functions (4 public, the rest need a sign-in)
+    src/server/            portal identity, Stripe, per-area queries
+automations/
+  run-daily-automation/          daily at 6:00 America/Denver
+  send-scheduled-announcements/  every 15 minutes
+  settle-online-payments/        hourly, at 20 past
+packages/
+  shared/                  money, dates, roles, lease rules, templates; server/ has the ledger
+  components/              shadcn/ui primitives and shared hooks
+zite.schema.json           the 30 tables
+```
+
+The browser never touches the database. Pages call server functions
+(`import { getDashboard } from '../functions/getDashboard.functions'`), and server
+functions reach the database through `import { zite } from 'zitejs/db'`.
+
+The three automations:
+
+| Automation | Schedule | What it does |
+| --- | --- | --- |
+| `run-daily-automation` | Daily, 6:00 America/Denver | Recurring charges, late fees, rent reminders, renewal and move-out tasks, preventive maintenance work orders, vendor insurance alerts and last month's management fees. Every step is idempotent, so **Run now** in Settings → Automation never double-posts. |
+| `send-scheduled-announcements` | Every 15 minutes | Sends announcements whose time has come and finishes sends that stopped part-way. |
+| `settle-online-payments` | Hourly, at minute 20 | Brings pending and processing Stripe rent payments in line with Stripe, so each one that succeeded lands in the books exactly once. Abandoned checkouts are cancelled after three days. |
 
 **[BRIEF.md](BRIEF.md)** covers how the code is organised, the platform's runtime
 rules and the ledger engine. Read it before changing anything that touches money.
@@ -215,7 +273,7 @@ rules and the ledger engine. Read it before changing anything that touches money
 | Announcements | ✓ | ✓ | | | |
 | Settings and team | ✓ | | | | |
 
-The matrix lives in `packages/shared/roles.ts` and is enforced by every endpoint; the UI
+The matrix lives in `packages/shared/roles.ts` and is enforced by every server function; the UI
 hides what a role can't do. Settings → Roles & permissions shows the full list.
 
 ---
@@ -250,7 +308,7 @@ told otherwise; a voided charge frees its payment to the next open charge.
 **Books are kept per property.** Cash, receivables, payables and deposits carry a property
 on every line, so a bill split across buildings is paid from each building's cash and an
 owner statement reconciles to the bank lines for exactly their properties
-(`server/ownerStatement.ts` reports any difference rather than hiding it).
+(`packages/shared/server/ownerStatement.ts` reports any difference rather than hiding it).
 
 **A renewal extends the same lease.** New end date, and a new rent recurring charge that
 starts the first month not yet billed. The resident's ledger, deposit and history stay
@@ -259,62 +317,50 @@ occupancy are derived from dates in `packages/shared/leases.ts`, never stored.
 
 **Both apps share `packages/shared`.** Money, dates, merge tags, templates, roles, lease
 rules and all server helpers (who's asking, the ledger, statements, email, automation) are
-imported by the staff app and the portal alike. Don't import `zod` there: the root
-`node_modules` has zod 4 while endpoints use each app's zod 3.
+imported by the staff app, the portal and the automations alike. There is one zod (4) for
+the whole repo, and the code imports its v3-compatible API (`import { z } from 'zod/v3'`).
 
-**Identity comes from the session.** Staff endpoints resolve `getActor(context)` and check
-a capability; portal endpoints resolve the verified email to a resident's leases, an
+**Identity comes from the session.** Staff server functions resolve `getActor(context)` and
+check a capability; portal functions resolve the verified email to a resident's leases, an
 owner, a vendor or an applicant's applications, and scope every query to that. "Missing"
-and "not yours" are the same not-found. Zite doesn't enforce an endpoint's `inputSchema`,
-so every endpoint re-parses its input.
+and "not yours" are the same not-found. Every function that takes input declares its schema
+with `.validator(...)`, and the handler parses it again with `parseInput`, which turns a
+failed parse into a sentence a person can read.
 
 **Foreign keys are text columns.** Joins cast the uuid side (`p.id::text = w."propertyId"`)
 and unset text is `''`, never `NULL` (`ref()` in `server/sql.ts` normalises it).
 
 **Writes are sequential.** Zite rate-limits bursts of parallel database writes, so bulk
 operations (loading sample data, bulk charges, announcements, demo removal) write one at a time or in
-`bulkCreate` batches of 100, and long jobs resume across calls under the 150-second
-endpoint limit.
+`bulkCreate` batches of 100, and long jobs stop well inside the platform's time limit and
+resume on the next call (or, for announcements, the next automation run).
 
 ---
 
 ## Local development
 
 ```bash
-yarn install
-cp .env.example .env.local   # then put your own workspace id in it
-yarn dev                     # office app on :8080
-yarn dev:resident-portal     # portal on :8081
+npm install
+npm run check   # route tree, type-check and loader rules for both apps and all three automations
+npm run build   # vite build of every app and automation
 ```
 
-**What works offline:** the whole frontend, `tsc`, and `vite build`. Editing a
-component hot-reloads.
+Both run offline, and they are what CI runs (`.github/workflows/ci.yml`).
 
-**What does not:** the endpoints in `src/api/` execute on Zite's runtime against
-your workspace database, not on your machine. `yarn dev` serves the UI, but every
-endpoint call goes out to the workspace named in `.env.local` and needs a session
-for that organization. There is no local database mode yet.
-
-Run `yarn generate` after adding, renaming or deleting an endpoint.
-
-```bash
-yarn run check   # tsc + endpoint bundling + vite build, both apps
-```
-
-> **Note.** On apps this size `zitejs check` prints `bundle endpoints ✗` with no
-> error and exits non-zero. That is a 1 MB stdout buffer in the checker, not a real
-> failure. To see genuine endpoint errors, bundle to a file instead:
-> `npx zitejs bundle --app property-management > /tmp/b.json` and read
-> `endpointErrors`.
+There is no local runtime or local database. Server functions and automations run on
+Zite's runtime against a workspace database, so development happens against a real
+workspace: install the solution (above), then edit in a Zite sandbox over MCP or in the
+Zite editor, `check_app`, `commit` and `publish_app`.
 
 ---
 
 ## Tech stack
 
-React 18 · TypeScript · Vite · Tailwind CSS 3 · [shadcn/ui](https://ui.shadcn.com) ·
-Radix · TanStack Query & Table · Recharts · dnd-kit · date-fns · zod ·
-[zitejs](https://github.com/zite/zitejs) (database, endpoints, auth, email, PDF,
-uploads, schedules) · [Claude](https://www.anthropic.com) for the optional AI features.
+React 19 · TanStack Start, Router and Query · TypeScript · Vite · Tailwind CSS 3 ·
+[shadcn/ui](https://ui.shadcn.com) · Radix · Recharts · dnd-kit · date-fns ·
+Stripe · zod 4 · [zitejs](https://github.com/zite/zitejs) (database, server functions,
+auth, email, PDF, uploads, automations) · [Claude](https://www.anthropic.com) for the
+optional AI features.
 
 ## Contributing
 

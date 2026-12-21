@@ -1,10 +1,13 @@
 import { keepPreviousData, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import { toast } from 'sonner';
-import {
-  getInspection, getVendor, listInspections, listSchedules, listVendors, saveSchedule, saveVendor,
-  type GetInspectionOutputType, type GetVendorOutputType, type ListInspectionsOutputType, type ListSchedulesOutputType, type ListVendorsOutputType, type SaveVendorInputType,
-} from 'zitejs/api';
+import { getInspection, type GetInspectionOutputType } from '../../functions/getInspection.functions';
+import { getVendor, type GetVendorOutputType } from '../../functions/getVendor.functions';
+import { listInspections, type ListInspectionsOutputType } from '../../functions/listInspections.functions';
+import { listSchedules, type ListSchedulesOutputType } from '../../functions/listSchedules.functions';
+import { listVendors, type ListVendorsOutputType } from '../../functions/listVendors.functions';
+import { saveSchedule } from '../../functions/saveSchedule.functions';
+import { saveVendor, type SaveVendorInputType } from '../../functions/saveVendor.functions';
 import type { Tone } from '@project/shared/tone';
 import { errorMessage } from '../../lib/errors';
 import { invalidate, qk, retryUnlessNotFound } from '../../lib/queries';
@@ -35,23 +38,23 @@ export const mk = {
 };
 
 export function useVendors() {
-  return useQuery({ queryKey: mk.vendorList, queryFn: () => listVendors({}), staleTime: 30_000, placeholderData: keepPreviousData });
+  return useQuery({ queryKey: mk.vendorList, queryFn: () => listVendors({ data: {} }), staleTime: 30_000, placeholderData: keepPreviousData });
 }
 
 export function useVendor(id: string | undefined) {
-  return useQuery({ queryKey: mk.vendor(id ?? ''), queryFn: () => getVendor({ id: id! }), enabled: Boolean(id), retry: retryUnlessNotFound, staleTime: 15_000 });
+  return useQuery({ queryKey: mk.vendor(id ?? ''), queryFn: () => getVendor({ data: { id: id! } }), enabled: Boolean(id), retry: retryUnlessNotFound, staleTime: 15_000 });
 }
 
 export function useInspections(history: boolean) {
-  return useQuery({ queryKey: mk.inspectionList(history), queryFn: () => listInspections({ history }), staleTime: 20_000, placeholderData: keepPreviousData });
+  return useQuery({ queryKey: mk.inspectionList(history), queryFn: () => listInspections({ data: { history } }), staleTime: 20_000, placeholderData: keepPreviousData });
 }
 
 export function useInspection(id: string | undefined) {
-  return useQuery({ queryKey: mk.inspection(id ?? ''), queryFn: () => getInspection({ id: id! }), enabled: Boolean(id), retry: retryUnlessNotFound, staleTime: 10_000, refetchOnWindowFocus: false });
+  return useQuery({ queryKey: mk.inspection(id ?? ''), queryFn: () => getInspection({ data: { id: id! } }), enabled: Boolean(id), retry: retryUnlessNotFound, staleTime: 10_000, refetchOnWindowFocus: false });
 }
 
 export function useSchedules() {
-  return useQuery({ queryKey: mk.scheduleList, queryFn: () => listSchedules({}), staleTime: 20_000, placeholderData: keepPreviousData });
+  return useQuery({ queryKey: mk.scheduleList, queryFn: () => listSchedules({ data: {} }), staleTime: 20_000, placeholderData: keepPreviousData });
 }
 
 // ─── Display helpers ────────────────────────────────────────────────────────
@@ -84,7 +87,7 @@ export function useVendorActions() {
       const snap: Snapshot = [...qc.getQueriesData({ queryKey: mk.vendorList }), ...qc.getQueriesData({ queryKey: mk.vendor(id) })];
       patchVendorCaches(qc, id, patch as Partial<VendorRow>);
       try {
-        await saveVendor({ action: 'update', id, patch });
+        await saveVendor({ data: { action: 'update', id, patch } });
         if (opts.toast) toast.success(opts.toast);
       } catch (e) {
         for (const [key, data] of snap) qc.setQueryData(key, data);
@@ -101,7 +104,7 @@ export function useVendorActions() {
   const setStatus = useCallback(
     async (id: string, status: 'Active' | 'Inactive') => {
       try {
-        await saveVendor({ action: 'status', id, status });
+        await saveVendor({ data: { action: 'status', id, status } });
         invalidate(qc, 'vendors', 'bootstrap');
       } catch (e) {
         toast.error(errorMessage(e, status === 'Inactive' ? 'Couldn’t deactivate the vendor' : 'Couldn’t reactivate the vendor'));
@@ -124,9 +127,9 @@ export function useScheduleActions() {
       const prev = qc.getQueryData<ListSchedulesOutputType>(mk.scheduleList);
       qc.setQueryData<ListSchedulesOutputType>(mk.scheduleList, old => (old ? { ...old, schedules: old.schedules.map(x => (x.id === s.id ? { ...x, active } : x)) } : old));
       try {
-        await saveSchedule({ action: 'setActive', id: s.id, active });
+        await saveSchedule({ data: { action: 'setActive', id: s.id, active } });
         toast.success(active ? `Resumed “${s.title}”` : `Paused “${s.title}”`, {
-          action: { label: 'Undo', onClick: () => void saveSchedule({ action: 'setActive', id: s.id, active: !active }).then(() => invalidate(qc, 'schedules')).catch(e => toast.error(errorMessage(e, 'Couldn’t undo'))) },
+          action: { label: 'Undo', onClick: () => void saveSchedule({ data: { action: 'setActive', id: s.id, active: !active } }).then(() => invalidate(qc, 'schedules')).catch(e => toast.error(errorMessage(e, 'Couldn’t undo'))) },
         });
       } catch (e) {
         if (prev) qc.setQueryData(mk.scheduleList, prev);

@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Landmark, Plus, Printer, Receipt, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { settleDeposit } from 'zitejs/api';
+import { settleDeposit } from '../../functions/settleDeposit.functions';
 import { PAYMENT_METHODS, type PaymentMethod } from '@project/shared/constants';
 import { leaseRef } from '@project/shared/leases';
 import { subMoney, sumMoney } from '@project/shared/money';
@@ -85,7 +85,7 @@ export function SettlementDialog({ detail, open, onOpenChange }: { detail: Lease
     if (bad) return setError('Each deduction needs a description, an account and an amount.');
     setPending(true);
     try {
-      const res = await settleDeposit({
+      const res = await settleDeposit({ data: {
         leaseId: l.id,
         date,
         deductions: rows.map(r => ({ description: r.description.trim(), accountId: r.accountId!, amount: r.amount! })),
@@ -93,7 +93,7 @@ export function SettlementDialog({ detail, open, onOpenChange }: { detail: Lease
         refund: refund > 0.004 ? { paymentMethod: method, reference: reference.trim() || undefined, bankAccountId: bankAccountId ?? undefined } : null,
         sendStatement: send,
         note: note.trim() || undefined,
-      });
+      } });
       afterLeaseChange(qc, { money: true });
       toast.success('Deposit settled', {
         description: [res.refunded > 0 ? `Refunded ${ws.money(res.refunded)}` : 'Nothing to refund', res.balance > 0.004 ? `${ws.money(res.balance)} still owed` : null, send ? `statement sent to ${res.sent} ${res.sent === 1 ? 'resident' : 'residents'}` : null].filter(Boolean).join(' · '),

@@ -1,5 +1,5 @@
 import { MapPin, PawPrint } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router';
 import { cn } from '@project/components/lib/utils';
 import { PET_LABEL, availability, money, petsAllowed, place, sizeLine, type ListingCard as Listing } from '../../lib/listings';
 import { Skeleton } from '../ui';

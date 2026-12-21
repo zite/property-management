@@ -1,6 +1,6 @@
 import { CheckCheck, Home, Plus, RefreshCw } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from '@/lib/router';
 import { cn } from '@project/components/lib/utils';
 import { periodLabel } from '@project/shared/dates';
 import { ActivityFeed } from '../components/home/ActivityFeed';

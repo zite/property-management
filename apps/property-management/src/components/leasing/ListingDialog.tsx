@@ -1,9 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { DoorOpen, TriangleAlert } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router';
 import { toast } from 'sonner';
-import { saveListing } from 'zitejs/api';
+import { saveListing } from '../../functions/saveListing.functions';
 import { PET_POLICIES } from '@project/shared/constants';
 import { errorMessage } from '../../lib/errors';
 import { addDays, bedsBaths, shortDate } from '../../lib/format';
@@ -84,11 +84,11 @@ export default function ListingDialog({ open, onOpenChange, defaults = {} }: Cre
     if (Object.keys(next).length) return setErrors(next);
     setPending(true);
     try {
-      const res = await saveListing({
+      const res = await saveListing({ data: {
         action: 'create',
         unitId: unitId!,
         fields: { title: title.trim(), rent, deposit, availableOn, leaseTerm: leaseTerm.trim(), petPolicy, ...(description.trim() ? { description: description.trim() } : {}) },
-      });
+      } });
       afterLeasingWrite(qc);
       toast.success('Draft listing created', { description: 'Add photos, check the description, then publish.', action: { label: 'Open', onClick: () => navigate(`/listings/${res.id}`) } });
       onOpenChange(false);

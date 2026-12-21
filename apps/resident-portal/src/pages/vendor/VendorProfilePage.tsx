@@ -2,7 +2,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Building2, CheckCircle2, Clock, FileText, ShieldCheck, TriangleAlert, Upload } from 'lucide-react';
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
-import { updateVendorProfile, uploadVendorDocument } from 'zitejs/api';
+import { updateVendorProfile } from '../../functions/updateVendorProfile.functions';
+import { uploadVendorDocument } from '../../functions/uploadVendorDocument.functions';
 import { cn } from '@project/components/lib/utils';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@project/components/ui/dialog';
 import { AreaSkeleton, LoadError, PageHeader, Panel } from '../../components/owner/kit';
@@ -59,7 +60,7 @@ function ContactForm({ d }: { d: VendorProfile }) {
   const dirty = form.contactName !== d.vendor.contactName || form.phone !== d.vendor.phone || form.address !== d.vendor.address;
 
   const save = useMutation({
-    mutationFn: () => updateVendorProfile({ contactName: form.contactName.trim(), phone: form.phone.trim(), address: form.address.trim() }),
+    mutationFn: () => updateVendorProfile({ data: { contactName: form.contactName.trim(), phone: form.phone.trim(), address: form.address.trim() } }),
     onSuccess: r => {
       qc.setQueryData<VendorProfile>(vendorKeys.profile, old => (old ? { ...old, vendor: { ...old.vendor, contactName: r.contactName, phone: r.phone, address: r.address } } : old));
       toast.success(r.changed ? 'Contact details saved. The office will use these from now on.' : 'Nothing changed.');
@@ -248,7 +249,7 @@ function UploadDialog({ kind, onClose, today }: { kind: 'W-9' | 'Insurance' | 'O
   }, [open, kind]);
 
   const send = useMutation({
-    mutationFn: uploadVendorDocument,
+    mutationFn: (data: Parameters<typeof uploadVendorDocument>[0]['data']) => uploadVendorDocument({ data }),
     onSuccess: doc => {
       qc.invalidateQueries({ queryKey: vendorKeys.profile });
       qc.invalidateQueries({ queryKey: qk.vendor });

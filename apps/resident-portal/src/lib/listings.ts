@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { differenceInCalendarDays, format } from 'date-fns';
-import { getPublicListing, listPublicListings, type GetPublicListingOutputType, type ListPublicListingsOutputType } from 'zitejs/api';
+import { getPublicListing, type GetPublicListingOutputType } from '../functions/getPublicListing.functions';
+import { listPublicListings, type ListPublicListingsOutputType } from '../functions/listPublicListings.functions';
 import { formatMoney, parseDay, shortDate } from './format';
 import { retry } from './queries';
 
@@ -21,7 +22,7 @@ export const homesKeys = {
 };
 
 export function usePublicListings() {
-  return useQuery({ queryKey: homesKeys.list, queryFn: () => listPublicListings({}), staleTime: 60_000, retry });
+  return useQuery({ queryKey: homesKeys.list, queryFn: () => listPublicListings({ data: {} }), staleTime: 60_000, retry });
 }
 
 /** A view counts once per visitor per tab session, not on every refetch. */
@@ -39,7 +40,7 @@ function firstView(slug: string) {
 export function usePublicListing(slug: string | undefined) {
   return useQuery({
     queryKey: homesKeys.detail(slug ?? ''),
-    queryFn: () => getPublicListing({ slug: slug!, countView: firstView(slug!) }),
+    queryFn: () => getPublicListing({ data: { slug: slug!, countView: firstView(slug!) } }),
     enabled: Boolean(slug),
     staleTime: 60_000,
     refetchOnWindowFocus: false,

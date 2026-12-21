@@ -1,8 +1,8 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router';
 import { toast } from 'sonner';
-import { saveView } from 'zitejs/api';
+import { saveView } from '../../functions/saveView.functions';
 import { errorMessage } from '../../lib/errors';
 import type { Filters, ListOptions } from '../../lib/listState';
 import { invalidate } from '../../lib/queries';
@@ -56,10 +56,10 @@ export function SaveViewDialog({ open, onOpenChange, scope, config, existing }: 
     setPending(true);
     try {
       if (existing) {
-        await saveView({ action: 'update', id: existing.id, name: name.trim(), shared, config: { filters: config.filters, options: config.options } });
+        await saveView({ data: { action: 'update', id: existing.id, name: name.trim(), shared, config: { filters: config.filters, options: config.options } } });
         toast.success('View updated');
       } else {
-        const res = await saveView({ action: 'create', name: name.trim(), scope, shared, config: { filters: config.filters, options: config.options } });
+        const res = await saveView({ data: { action: 'create', name: name.trim(), scope, shared, config: { filters: config.filters, options: config.options } } });
         toast.success(`Saved “${name.trim()}”`, { description: 'It’s in your sidebar under Views.' });
         navigate(`/views/${res.id}`);
       }

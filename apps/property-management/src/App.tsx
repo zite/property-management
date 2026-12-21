@@ -1,5 +1,5 @@
-import { lazy, Suspense, useEffect, type ComponentType, type ReactNode } from 'react';
-import { HashRouter, Navigate, Route, Routes, useParams } from 'react-router-dom';
+import { lazy, Suspense, useEffect, type ComponentType } from 'react';
+import { Navigate, useNavigate, useParams } from '@/lib/router';
 import { Toaster } from '@project/components/ui/sonner';
 import { TooltipProvider } from '@project/components/ui/tooltip';
 import type { Capability } from '@project/shared/roles';
@@ -11,9 +11,6 @@ import { useTheme } from './lib/theme';
 import { useWorkspace, WorkspaceProvider } from './lib/workspace';
 
 /**
- * HashRouter, not BrowserRouter: the app is served under a path the runtime
- * doesn't rewrite, so a refreshed path-based deep link would 404.
- *
  * Every page is lazy — an area whose code fails to load only breaks itself —
  * and the likeliest next pages are prefetched once the browser is idle.
  */
@@ -23,7 +20,7 @@ function page<K extends string>(loader: () => Promise<Record<K, ComponentType>>,
   return { Component: lazy(load), load };
 }
 
-const P = {
+export const P = {
   home: page(() => import('./pages/HomePage'), 'HomePage'),
   inbox: page(() => import('./pages/InboxPage'), 'InboxPage'),
   tasks: page(() => import('./pages/TasksPage'), 'TasksPage'),
@@ -64,7 +61,7 @@ function usePrefetchPages() {
   }, []);
 }
 
-function Page({ page: { Component }, need }: { page: { Component: ComponentType }; need?: Capability }) {
+export function Page({ page: { Component }, need }: { page: { Component: ComponentType }; need?: Capability }) {
   const ws = useWorkspace();
   if (need && !ws.can(need)) {
     return <EmptyState className="flex-1" title="You don’t have access to this page" description={`Your role (${ws.me.role}) can’t open it. An admin can change your role in Settings → Team.`} />;
@@ -101,9 +98,18 @@ function BootScreen({ state, onRetry, message }: { state: 'loading' | 'error'; o
   );
 }
 
-function LegacyRedirect({ to }: { to: (params: Record<string, string | undefined>) => string }) {
+export function Redirect({ to }: { to: string }) {
+  return <Navigate to={to} replace />;
+}
+
+export function LegacyWorkOrder() {
   const params = useParams();
-  return <Navigate to={to(params)} replace />;
+  return <Navigate to={`/work-orders/${params.number}`} replace />;
+}
+
+export function SettingsRedirect() {
+  const ws = useWorkspace();
+  return <Navigate to={ws.me.role === 'Admin' ? '/settings/general' : '/settings/profile'} replace />;
 }
 
 function Boot() {
@@ -118,67 +124,32 @@ function Boot() {
 
   return (
     <WorkspaceProvider data={data}>
-      <Routes>
-        <Route element={<AppShell />}>
-          <Route index element={<Navigate to="/home" replace />} />
-          <Route path="/home" element={<Page page={P.home} />} />
-          <Route path="/inbox" element={<Page page={P.inbox} />} />
-          <Route path="/tasks" element={<Page page={P.tasks} />} />
-          <Route path="/messages" element={<Page page={P.messages} need="communications.send" />} />
-          <Route path="/messages/:thread" element={<Page page={P.messages} need="communications.send" />} />
-          <Route path="/announcements" element={<Page page={P.announcements} need="announcements.send" />} />
-
-          <Route path="/work-orders" element={<Page page={P.workOrders} need="maintenance.create" />} />
-          <Route path="/work-orders/schedules" element={<Page page={P.schedules} need="maintenance.manage" />} />
-          <Route path="/work-orders/:number" element={<Page page={P.workOrder} need="maintenance.create" />} />
-          <Route path="/inspections" element={<Page page={P.inspections} need="maintenance.manage" />} />
-          <Route path="/inspections/:id" element={<Page page={P.inspection} need="maintenance.manage" />} />
-          <Route path="/vendors" element={<Page page={P.vendors} need="vendors.manage" />} />
-          <Route path="/vendors/:id" element={<Page page={P.vendor} need="vendors.manage" />} />
-
-          <Route path="/leasing" element={<Navigate to="/leasing/applications" replace />} />
-          <Route path="/leasing/:tab" element={<Page page={P.leasing} need="leasing.manage" />} />
-          <Route path="/applications/:number" element={<Page page={P.application} need="leasing.manage" />} />
-          <Route path="/listings/:id" element={<Page page={P.listing} need="leasing.manage" />} />
-          <Route path="/leases" element={<Page page={P.leases} need="residents.manage" />} />
-          <Route path="/leases/:id" element={<Page page={P.lease} need="residents.manage" />} />
-          <Route path="/leases/:id/:tab" element={<Page page={P.lease} need="residents.manage" />} />
-          <Route path="/residents" element={<Page page={P.residents} need="residents.manage" />} />
-          <Route path="/residents/:id" element={<Page page={P.resident} need="residents.manage" />} />
-
-          <Route path="/properties" element={<Page page={P.properties} />} />
-          <Route path="/properties/:id" element={<Page page={P.property} />} />
-          <Route path="/properties/:id/:tab" element={<Page page={P.property} />} />
-          <Route path="/units/:id" element={<Page page={P.unit} />} />
-          <Route path="/owners" element={<Page page={P.owners} need="owners.manage" />} />
-          <Route path="/owners/:id" element={<Page page={P.owner} need="owners.manage" />} />
-
-          <Route path="/accounting" element={<Navigate to="/accounting/receivables" replace />} />
-          <Route path="/accounting/:tab" element={<Page page={P.accounting} need="accounting.view" />} />
-          <Route path="/accounting/:tab/:id" element={<Page page={P.accounting} need="accounting.view" />} />
-          <Route path="/reports" element={<Page page={P.reports} need="reports.view" />} />
-          <Route path="/reports/:report" element={<Page page={P.report} need="reports.view" />} />
-
-          <Route path="/views/:id" element={<Page page={P.view} />} />
-          <Route path="/settings" element={<Navigate to={data.me.role === 'Admin' ? '/settings/general' : '/settings/profile'} replace />} />
-          <Route path="/settings/:section" element={<Page page={P.settings} />} />
-          <Route path="/work-order/:number" element={<LegacyRedirect to={p => `/work-orders/${p.number}`} />} />
-          <Route path="*" element={<Navigate to="/home" replace />} />
-        </Route>
-      </Routes>
+      <AppShell />
     </WorkspaceProvider>
   );
 }
 
-export default function App({ children }: { children?: ReactNode }) {
+/** Old links were /#/path; send them on to /path. */
+function useHashLinks() {
+  const navigate = useNavigate();
+  useEffect(() => {
+    const go = () => {
+      const h = window.location.hash;
+      if (h.startsWith('#/')) navigate(h.slice(1), { replace: true });
+    };
+    go();
+    window.addEventListener('hashchange', go);
+    return () => window.removeEventListener('hashchange', go);
+  }, [navigate]);
+}
+
+export default function App() {
   const { resolved } = useTheme();
+  useHashLinks();
   return (
-    <HashRouter>
-      <TooltipProvider delayDuration={350} skipDelayDuration={200}>
-        <Boot />
-        {children}
-        <Toaster position="bottom-right" theme={resolved} closeButton richColors={false} toastOptions={{ className: 'text-[14px]' }} />
-      </TooltipProvider>
-    </HashRouter>
+    <TooltipProvider delayDuration={350} skipDelayDuration={200}>
+      <Boot />
+      <Toaster position="bottom-right" theme={resolved} closeButton richColors={false} toastOptions={{ className: 'text-[14px]' }} />
+    </TooltipProvider>
   );
 }

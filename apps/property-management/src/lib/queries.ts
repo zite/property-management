@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery, type QueryClient } from '@tanstack/react-query';
-import { bootstrap, search } from 'zitejs/api';
+import { bootstrap } from '../functions/bootstrap.functions';
+import { search } from '../functions/search.functions';
 
 /**
  * Query keys in one place, so invalidation can't drift from reads.
@@ -49,7 +50,7 @@ export function invalidateMoney(qc: QueryClient) {
 }
 
 export function useBootstrap() {
-  return useQuery({ queryKey: qk.bootstrap, queryFn: () => bootstrap({}), staleTime: 60_000, refetchOnWindowFocus: true, retry: retryUnlessNotFound });
+  return useQuery({ queryKey: qk.bootstrap, queryFn: () => bootstrap({ data: {} }), staleTime: 60_000, refetchOnWindowFocus: true, retry: retryUnlessNotFound });
 }
 
 /** A missing record won't appear on retry; everything else (network, 5xx) gets a couple more tries. */
@@ -59,7 +60,7 @@ export function useSearch(q: string) {
   const query = q.trim();
   return useQuery({
     queryKey: [...qk.search, query],
-    queryFn: () => search({ query, limit: 8 }),
+    queryFn: () => search({ data: { query, limit: 8 } }),
     enabled: query.length > 1,
     placeholderData: keepPreviousData,
     staleTime: 15_000,

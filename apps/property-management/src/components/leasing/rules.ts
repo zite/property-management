@@ -143,7 +143,7 @@ export const SLUG_RE = /^[a-z0-9][a-z0-9-]*$/;
 /** A portal link for a listing, or null until the portal's address is known. */
 export function homeUrl(portalUrl: string | null | undefined, slug: string | null | undefined, apply = false) {
   if (!portalUrl || !slug) return null;
-  return `${portalUrl.replace(/\/+$/, '')}/#/homes/${slug}${apply ? '/apply' : ''}`;
+  return `${portalUrl.replace(/\/+$/, '')}/homes/${slug}${apply ? '/apply' : ''}`;
 }
 
 export type ListingFacts = {

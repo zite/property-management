@@ -1,6 +1,6 @@
 import { Layers } from 'lucide-react';
 import { lazy, Suspense, type ComponentType, type LazyExoticComponent } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams } from '@/lib/router';
 import { EmptyState } from '../components/primitives/bits';
 import { PageHeader, useDocumentTitle } from '../components/shell/PageHeader';
 import type { SavedView } from '../lib/types';

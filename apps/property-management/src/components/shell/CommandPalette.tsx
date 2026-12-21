@@ -2,7 +2,7 @@ import {
   BarChart3, Building2, Check, ClipboardCheck, Command as CommandIcon, ExternalLink, Hammer, Home, Inbox, Keyboard, KeyRound, Laptop, ListChecks, Megaphone, MessageSquare, Moon, Settings, Sun, UserPlus, UserRound, Users, Wallet, Wrench,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator } from '@project/components/ui/command';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@project/components/ui/dialog';
 import type { Capability } from '@project/shared/roles';

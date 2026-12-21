@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { CalendarClock, CheckCircle2, MessageCircleQuestion } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
-import { createInquiry } from 'zitejs/api';
+import { createInquiry } from '../../functions/createInquiry.functions';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@project/components/ui/dialog';
 import { useSession } from '../../lib/auth';
 import { errorMessage } from '../../lib/errors';
@@ -45,7 +45,7 @@ export function InquiryDialog({ open, onOpenChange, slug, listingTitle, initialK
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const send = useMutation({
-    mutationFn: () => createInquiry({ slug, kind, name: draft.name, email: draft.email, phone: draft.phone, message: draft.message, availability: draft.availability, desiredMoveIn: draft.desiredMoveIn, website: draft.website }),
+    mutationFn: () => createInquiry({ data: { slug, kind, name: draft.name, email: draft.email, phone: draft.phone, message: draft.message, availability: draft.availability, desiredMoveIn: draft.desiredMoveIn, website: draft.website } }),
     onSuccess: res => setDone({ ...res, email: draft.email.trim() }),
   });
 

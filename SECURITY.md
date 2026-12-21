@@ -13,11 +13,11 @@ say so and we will include you.
 ## Scope
 
 This repository is a **template**. It is installed into a workspace that you run,
-so a report against it is about the application code here: endpoint
+so a report against it is about the application code here: server function
 authorization, data exposure between people or organizations, injection through
 user-supplied content, that kind of thing.
 
-Vulnerabilities in the **Zite platform itself** (auth, the endpoint runtime,
+Vulnerabilities in the **Zite platform itself** (auth, the server runtime,
 hosting) go to security@zite.com too, but say which you mean.
 
 ## What we already know and treat as by design
@@ -29,7 +29,7 @@ hosting) go to security@zite.com too, but say which you mean.
   every portal query is scoped by it. "Missing" and "not yours" both return
   NOT_FOUND on purpose.
 - Staff roles (Admin, Property manager, Leasing, Maintenance, Accountant) are
-  enforced in endpoints, not only in the UI.
+  enforced in server functions, not only in the UI.
 
 ## Supported versions
 

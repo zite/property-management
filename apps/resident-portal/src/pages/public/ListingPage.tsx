@@ -1,6 +1,6 @@
 import { ArrowRight, Bath, BedDouble, CalendarCheck, CalendarClock, Car, Check, Home, Link2, MapPin, PawPrint, Phone, Ruler, SearchX } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams } from '@/lib/router';
 import { toast } from 'sonner';
 import { cn } from '@project/components/lib/utils';
 import { InquiryDialog } from '../../components/homes/InquiryDialog';

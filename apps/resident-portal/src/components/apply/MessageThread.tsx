@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { MessageSquare, Send } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { sendApplicationMessage } from 'zitejs/api';
+import { sendApplicationMessage } from '../../functions/sendApplicationMessage.functions';
 import { cn } from '@project/components/lib/utils';
 import { applicationKeys, type ApplicationData, type ApplicationDetail } from '../../lib/apply';
 import { errorMessage } from '../../lib/errors';
@@ -25,7 +25,7 @@ export function MessageThread({ applicationId, messages, organizationName, canRe
   const key = applicationKeys.detail(applicationId);
 
   const send = useMutation({
-    mutationFn: (text: string) => sendApplicationMessage({ id: applicationId, body: text }),
+    mutationFn: (text: string) => sendApplicationMessage({ data: { id: applicationId, body: text } }),
     onMutate: async text => {
       await qc.cancelQueries({ queryKey: key });
       const previous = qc.getQueryData<ApplicationDetail>(key);

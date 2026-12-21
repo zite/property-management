@@ -1,7 +1,7 @@
 import { Building2, ChevronDown, Search, UserRound, X } from 'lucide-react';
 import { forwardRef, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { search } from 'zitejs/api';
+import { search } from '../../functions/search.functions';
 import { cn } from '@project/components/lib/utils';
 import { Popover, PopoverContent, PopoverTrigger } from '@project/components/ui/popover';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@project/components/ui/command';
@@ -166,7 +166,7 @@ export function RecordSearchPicker({ kinds, value, valueLabel, onChange, placeho
   const [q, setQ] = useState('');
   const { data, isFetching } = useQuery({
     queryKey: ['search', 'picker', kinds.join(','), q],
-    queryFn: () => search({ query: q, limit: 12, kinds }),
+    queryFn: () => search({ data: { query: q, limit: 12, kinds } }),
     enabled: open,
     staleTime: 15_000,
     placeholderData: prev => prev,

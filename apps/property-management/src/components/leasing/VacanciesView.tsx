@@ -1,6 +1,6 @@
 import { ArrowRight, Building2, CircleDashed, DoorOpen, Download, Hammer, Megaphone, Plus } from 'lucide-react';
 import { useMemo, type ReactNode } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from '@/lib/router';
 import { cn } from '@project/components/lib/utils';
 import { DropdownMenuItem } from '@project/components/ui/dropdown-menu';
 import { UNIT_READINESS } from '@project/shared/constants';

@@ -1,8 +1,20 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import {
-  reportAging, reportBalanceSheet, reportCashFlow, reportDeposits, reportExpirations, reportGeneralLedger, reportIncomeStatement, reportLeasingFunnel,
-  reportOccupancy, reportOwnerStatement, reportPayments, reportRentRoll, reportTrialBalance, reportVacancy, reportVendorSpend, reportWorkOrders,
-} from 'zitejs/api';
+import { reportAging } from '../../functions/reportAging.functions';
+import { reportBalanceSheet } from '../../functions/reportBalanceSheet.functions';
+import { reportCashFlow } from '../../functions/reportCashFlow.functions';
+import { reportDeposits } from '../../functions/reportDeposits.functions';
+import { reportExpirations } from '../../functions/reportExpirations.functions';
+import { reportGeneralLedger } from '../../functions/reportGeneralLedger.functions';
+import { reportIncomeStatement } from '../../functions/reportIncomeStatement.functions';
+import { reportLeasingFunnel } from '../../functions/reportLeasingFunnel.functions';
+import { reportOccupancy } from '../../functions/reportOccupancy.functions';
+import { reportOwnerStatement } from '../../functions/reportOwnerStatement.functions';
+import { reportPayments } from '../../functions/reportPayments.functions';
+import { reportRentRoll } from '../../functions/reportRentRoll.functions';
+import { reportTrialBalance } from '../../functions/reportTrialBalance.functions';
+import { reportVacancy } from '../../functions/reportVacancy.functions';
+import { reportVendorSpend } from '../../functions/reportVendorSpend.functions';
+import { reportWorkOrders } from '../../functions/reportWorkOrders.functions';
 import { qk } from '../../lib/queries';
 import type { ReportInputValues } from './catalog';
 import type { ReportDoc } from './doc';

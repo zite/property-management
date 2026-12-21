@@ -1,9 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { CalendarClock, CalendarDays, CheckCircle2, ChevronDown, FileText, Link2, Lock, Mail, MoreHorizontal, RotateCcw, Send, X, XCircle } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router';
 import { toast } from 'sonner';
-import { replyToInquiry } from 'zitejs/api';
+import { replyToInquiry } from '../../functions/replyToInquiry.functions';
 import { cn } from '@project/components/lib/utils';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@project/components/ui/dropdown-menu';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@project/components/ui/sheet';
@@ -129,7 +129,7 @@ export function LeadSheet({ id, onClose }: { id: string; onClose: () => void }) 
   const send = async ({ mode: m, body }: { mode: string; body: string }) => {
     if (!q) return;
     try {
-      const res = await replyToInquiry(m === 'reply' ? { mode: 'reply', inquiryId: q.id, body } : { mode: 'note', inquiryId: q.id, body });
+      const res = await replyToInquiry({ data: m === 'reply' ? { mode: 'reply', inquiryId: q.id, body } : { mode: 'note', inquiryId: q.id, body } });
       await qc.invalidateQueries({ queryKey: lk.inquiryDetail(q.id) });
       afterLeasingWrite(qc, 300);
       if (m === 'reply') {

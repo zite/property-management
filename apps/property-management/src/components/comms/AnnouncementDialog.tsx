@@ -1,9 +1,11 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Building2, CalendarClock, ChevronDown, DoorOpen, Eye, FlaskConical, Mail, MessageSquare, Pin, Save, Send, TriangleAlert, Users } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router';
 import { toast } from 'sonner';
-import { previewAnnouncement, saveAnnouncement, sendAnnouncement } from 'zitejs/api';
+import { previewAnnouncement } from '../../functions/previewAnnouncement.functions';
+import { saveAnnouncement } from '../../functions/saveAnnouncement.functions';
+import { sendAnnouncement } from '../../functions/sendAnnouncement.functions';
 import { cn } from '@project/components/lib/utils';
 import { useAppActions } from '../../lib/app-actions';
 import { errorMessage } from '../../lib/errors';
@@ -105,7 +107,7 @@ export default function AnnouncementDialog({ open, onOpenChange, defaults }: Cre
   const scoped = audience === 'residents_properties' || audience === 'owners_properties' ? propertyIds.length > 0 : audience === 'residents_units' ? unitIds.length > 0 : true;
   const reach = useQuery({
     queryKey: [...mk.announcementList, 'reach', audience, propertyIds, unitIds, showPreview || hasTags(`${debounced.title}${debounced.body}`) ? debounced : null],
-    queryFn: () => previewAnnouncement({ audience, propertyIds: audience.endsWith('properties') ? propertyIds : [], unitIds: audience === 'residents_units' ? unitIds : [], title: debounced.title, body: debounced.body }),
+    queryFn: () => previewAnnouncement({ data: { audience, propertyIds: audience.endsWith('properties') ? propertyIds : [], unitIds: audience === 'residents_units' ? unitIds : [], title: debounced.title, body: debounced.body } }),
     enabled: open && scoped,
     placeholderData: keepPreviousData,
     staleTime: 20_000,
@@ -147,7 +149,7 @@ export default function AnnouncementDialog({ open, onOpenChange, defaults }: Cre
 
   const save = async (scheduled: string | null) => {
     const input = { ...content(), scheduledFor: scheduled };
-    const res = editId ? await saveAnnouncement({ action: 'update', id: editId, ...input }) : await saveAnnouncement({ action: 'create', ...input });
+    const res = editId ? await saveAnnouncement({ data: { action: 'update', id: editId, ...input } }) : await saveAnnouncement({ data: { action: 'create', ...input } });
     invalidate(qc, 'announcements');
     return res.id;
   };
@@ -205,7 +207,7 @@ export default function AnnouncementDialog({ open, onOpenChange, defaults }: Cre
     }
     setPending('test');
     try {
-      const res = await sendAnnouncement({ mode: 'test', ...content() });
+      const res = await sendAnnouncement({ data: { mode: 'test', ...content() } });
       toast.success(`Test sent to ${res.testTo}`, { description: reach.data?.preview ? `Filled in as ${reach.data.preview.name} would see it` : undefined });
     } catch (e) {
       toast.error(errorMessage(e, 'Couldn’t send the test'));

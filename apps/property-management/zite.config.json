@@ -1,9 +1,6 @@
 {
   "accessMode": "internal",
-  "integrations": {
-    "email-1": {
-      "type": "email",
-      "provider": "zite_email"
-    }
+  "integrationSettings": {
+    "email-1": {}
   }
 }

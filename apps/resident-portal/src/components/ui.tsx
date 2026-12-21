@@ -1,6 +1,6 @@
 import { AlertCircle, AlertTriangle, CheckCircle2, Info, Loader2, type LucideIcon } from 'lucide-react';
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
-import { Link, type LinkProps } from 'react-router-dom';
+import { Link, type LinkProps } from '@/lib/router';
 import { cn } from '@project/components/lib/utils';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@project/components/ui/tooltip';
 import type { Tone } from '@project/shared/tone';

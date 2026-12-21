@@ -1,5 +1,5 @@
 import { Plus, Users } from 'lucide-react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from '@/lib/router';
 import { useResidents, type ResidentStatus } from '../components/residents/data';
 import { ResidentsView } from '../components/residents/ResidentsView';
 import { PageHeader, useDocumentTitle } from '../components/shell/PageHeader';
