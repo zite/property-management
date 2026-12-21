@@ -129,6 +129,7 @@
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@types/strip-color": "^0.1.2",
+    "@typescript/native-preview": "7.0.0-dev.20251203.1",
     "autoprefixer": "^10.4.21",
     "cross-env": "^10.1.0",
     "dropbox": "10.47.0",
