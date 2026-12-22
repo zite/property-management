@@ -217,9 +217,9 @@ function NoListings() {
   const s = data?.settings;
   return (
     <div className="rounded-xl border bg-card">
-      <EmptyState icon={Home} title="No homes are available right now">
-        Everything we manage is rented at the moment. New homes are listed here as soon as they open up
-        {s?.phone || s?.supportEmail ? ' — or get in touch and we’ll tell you what’s coming up.' : '.'}
+      <EmptyState icon={Home} title="No homes are listed right now">
+        New homes are listed here as soon as they open up.
+        {s?.phone || s?.supportEmail ? ' Get in touch and we’ll tell you what’s coming up.' : ''}
       </EmptyState>
       {(s?.phone || s?.supportEmail) && (
         <div className="-mt-6 flex flex-wrap justify-center gap-2 px-6 pb-12">
@@ -235,6 +235,7 @@ function NoListings() {
           )}
         </div>
       )}
+      <p className="-mt-6 px-6 pb-8 text-center text-sm text-muted-foreground">Listings published from Leasing in the Dashboard show up here.</p>
     </div>
   );
 }

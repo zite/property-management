@@ -63,25 +63,16 @@ async function loadSample(qc: QueryClient) {
 
 const link = 'text-foreground underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-foreground';
 
-export function SampleDataControl({ removeLink = false }: { removeLink?: boolean }) {
+/** The load offer and its state, for this block and for Home's first-run card. */
+export function useSampleData() {
   const ws = useWorkspace();
   const app = useAppActions();
   const qc = useQueryClient();
   const org = useOrgSettings(ws.isAdmin);
   const message = useSyncExternalStore(subscribe, () => running);
-
-  if (!ws.isAdmin || !org.data) return null;
-  const { canLoad, resumable, seededAt } = org.data.demo;
+  const demo = ws.isAdmin ? org.data?.demo : undefined;
   const pending = message !== null;
-
-  if (!pending && !canLoad && !resumable) {
-    if (!removeLink || !seededAt) return null;
-    return (
-      <Block>
-        The sample company is loaded. Review or remove it in <Link to="/settings/demo" className={link}>Demo data</Link>.
-      </Block>
-    );
-  }
+  const resumable = Boolean(demo?.resumable);
 
   const start = async () => {
     const ok = await app.confirm(
@@ -96,17 +87,34 @@ export function SampleDataControl({ removeLink = false }: { removeLink?: boolean
     if (ok) await loadSample(qc);
   };
 
+  return { ready: Boolean(demo), offer: pending || Boolean(demo?.canLoad) || resumable, pending, message, resumable, seededAt: demo?.seededAt ?? null, start };
+}
+
+export function SampleDataControl({ removeLink = false }: { removeLink?: boolean }) {
+  const sample = useSampleData();
+  if (!sample.ready) return null;
+  const { pending, message, resumable } = sample;
+
+  if (!sample.offer) {
+    if (!removeLink || !sample.seededAt) return null;
+    return (
+      <Block>
+        The sample company is loaded. Review or remove it in <Link to="/settings/demo" className={link}>Demo data</Link>.
+      </Block>
+    );
+  }
+
   return (
     <Block
       action={
-        <button type="button" data-sample-load onClick={() => void start()} disabled={pending} className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border bg-background px-2.5 text-[13.5px] shadow-2xs hover:bg-accent disabled:opacity-60">
+        <button type="button" data-sample-load onClick={() => void sample.start()} disabled={pending} className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border bg-background px-2.5 text-[13.5px] shadow-2xs hover:bg-accent disabled:opacity-60">
           {pending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
           {pending ? 'Loading…' : resumable ? 'Continue loading' : 'Load sample data'}
         </button>
       }
     >
       {pending
-        ? `${message.replace(/…$/, '')}…`
+        ? `${(message ?? '').replace(/…$/, '')}…`
         : resumable
           ? <>Loading the sample data stopped partway. Continue to add the rest, or remove what’s there in <Link to="/settings/demo" className={link}>Demo data</Link>.</>
           : 'Load a sample company (six properties, their residents, work orders and eight months of books) to see how the app fits together before adding your own.'}

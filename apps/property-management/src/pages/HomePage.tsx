@@ -1,4 +1,4 @@
-import { CheckCheck, Home, Plus, RefreshCw } from 'lucide-react';
+import { Building2, CheckCheck, Home, Loader2, Plus, RefreshCw } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link, useNavigate } from '@/lib/router';
 import { cn } from '@project/components/lib/utils';
@@ -14,6 +14,7 @@ import { useAppActions } from '../lib/app-actions';
 import { errorMessage } from '../lib/errors';
 import { firstName, percent, plural } from '../lib/format';
 import { useWorkspace, type Workspace } from '../lib/workspace';
+import { useSampleData } from '../components/settings/SampleDataControl';
 
 type Tile = { key: string; label: string; value: ReactNode; hint?: ReactNode; to: string; tone?: 'danger' | 'warning' | 'success' };
 
@@ -73,6 +74,54 @@ function tilesFor(d: Dashboard, ws: Workspace): Tile[] {
   return (order[d.role] ?? order.Admin).map(k => t[k]).filter(Boolean) as Tile[];
 }
 
+/**
+ * A workspace with no properties yet: everything else on Home hangs off one,
+ * so this says where to start. Admins also get the sample company while the
+ * workspace is still empty.
+ */
+function FirstRun() {
+  const ws = useWorkspace();
+  const app = useAppActions();
+  const sample = useSampleData();
+  const manage = ws.can('portfolio.manage');
+  return (
+    <div className="mt-5 rounded-lg border bg-card shadow-2xs">
+      <EmptyState
+        className="py-10"
+        icon={<Building2 />}
+        title="No properties yet"
+        description={
+          sample.offer
+            ? 'Load a sample company to see how properties, leases, work orders and the books fit together, or add your first property. Units, leases and owners come next.'
+            : manage
+              ? 'Add your first property. Units, leases, work orders and owner statements all hang off it.'
+              : 'Once an admin adds a property, its units, leases and work orders show up here.'
+        }
+        action={
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            {sample.offer && (
+              <button type="button" onClick={() => void sample.start()} disabled={sample.pending} className="inline-flex h-9 items-center gap-1.5 rounded-md bg-primary px-3 text-[14px] font-medium text-primary-foreground disabled:opacity-60">
+                {sample.pending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                {sample.pending ? `${(sample.message ?? 'Loading').replace(/…$/, '')}…` : sample.resumable ? 'Continue loading' : 'Load sample data'}
+              </button>
+            )}
+            {manage && (
+              <button
+                type="button"
+                onClick={() => app.openCreate('property')}
+                disabled={sample.pending}
+                className={cn('inline-flex h-9 items-center gap-1.5 rounded-md px-3 text-[14px] font-medium disabled:opacity-60', sample.offer ? 'border bg-background shadow-2xs hover:bg-accent' : 'bg-primary text-primary-foreground')}
+              >
+                <Plus className="h-3.5 w-3.5" /> New property
+              </button>
+            )}
+          </div>
+        }
+      />
+    </div>
+  );
+}
+
 export function HomePage() {
   const ws = useWorkspace();
   const app = useAppActions();
@@ -129,6 +178,8 @@ export function HomePage() {
               </p>
             </div>
           </div>
+
+          {ws.properties.length === 0 && <FirstRun />}
 
           {isPending || !data ? (
             <HomeSkeleton />
